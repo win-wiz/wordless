@@ -2,17 +2,19 @@
  * Turso pipeline → generator 鸭子类型 db 接口的适配器。
  *
  * execute({sql, args}) → callPipeline 单语句 → { rows }。
- * callPipeline 由 index.ts 导出（函数声明提升，模块循环引用安全）。
+ * callPipeline 以依赖注入传入（定义在 index.ts），避免 db.ts ↔ index.ts 循环依赖。
  */
 
-import { callPipeline } from "./index";
-import type { Env } from "./index";
 import type { StrandsDb } from "./generator";
 
-export function createTursoDb(env: Env): StrandsDb {
+type Row = Record<string, string | number | null>;
+
+export type CallPipelineFn = (statements: Array<{ sql: string; args?: unknown[] }>) => Promise<Row[][]>;
+
+export function createTursoDb(callPipeline: CallPipelineFn): StrandsDb {
   return {
     async execute(stmt: { sql: string; args?: unknown[] }) {
-      const [rows] = await callPipeline(env, [{ sql: stmt.sql, args: stmt.args }]);
+      const [rows] = await callPipeline([{ sql: stmt.sql, args: stmt.args }]);
       return { rows };
     },
   };

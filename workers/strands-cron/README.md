@@ -13,7 +13,8 @@ prompt 与校验规则逐字保留）；未配置时退化为"只分配不生成
 
 - **空库兜底**：某日期分配时无库存（"no stock puzzle available"），且 LLM 已配置，
   现场 `generateStrandsPuzzle` 生成一道入库，然后重试该日期的分配（只重试一次）；
-  生成失败则维持 failed 并告警。
+  生成失败则维持 failed 并告警。与补货一样受 `GENERATE_TIME_BUDGET_MS` 预算守卫：
+  本次运行累计耗时超预算时跳过生成、维持 failed。
 - **库存补货**：分配循环结束后，库存 < `INVENTORY_ALERT_THRESHOLD` 且 LLM 已配置时，
   循环生成直到库存达标、或成功生成数达到 `GENERATE_MAX_PER_RUN`（默认 2）、
   或本次运行累计耗时超过 `GENERATE_TIME_BUDGET_MS`（默认 720000，12 分钟）。

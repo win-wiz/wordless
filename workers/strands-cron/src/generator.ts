@@ -15,6 +15,7 @@ import { z } from "zod";
 import { cosineDistance, strandsChatCompletion, strandsEmbedding } from "./llm";
 import type { LlmConfig } from "./llm";
 import { collectValidWords, findValidCombinations, GridSolver, hasUniqueWordPaths } from "./grid-solver";
+import { TOTAL_CELLS } from "./grid-engine";
 
 /** 鸭子类型数据库接口：Worker 里由 db.ts 的 Turso pipeline 适配器实现。 */
 export interface StrandsDb {
@@ -504,7 +505,7 @@ export async function generateCandidates(
         );
       }
 
-      const combinations = findValidCombinations({ spangrams: auditedSpangrams, words: auditedWords, targetLength: 48, maxResults: 200 });
+      const combinations = findValidCombinations({ spangrams: auditedSpangrams, words: auditedWords, targetLength: TOTAL_CELLS, maxResults: 200 });
 
       if (!Array.isArray(combinations) || combinations.length === 0) {
         throw new Error("组合筛选为空：没有满足 spangram + 4~8 个词总长 = 48 的组合");

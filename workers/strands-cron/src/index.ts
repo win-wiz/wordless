@@ -5,6 +5,7 @@
 //      - 空库兜底：某日期无库存可分配时现场生成一道入库并重试该日期（只重试一次）；
 //      - 库存补货：分配结束后库存低于 INVENTORY_ALERT_THRESHOLD 时循环生成补货，
 //        受 GENERATE_MAX_PER_RUN 与 GENERATE_TIME_BUDGET_MS 双重限制。
+//      两类生成都受 GENERATE_TIME_BUDGET_MS 预算守卫（按整次运行累计耗时计算）。
 //   未配置 LLM 时退化为"只分配不生成"，库存不足通过 ALERT_WEBHOOK_URL 告警。
 
 import { createTursoDb } from "./db";
@@ -45,6 +46,12 @@ const DEFAULT_LOOKAHEAD_DAYS = 3;
 const DEFAULT_INVENTORY_ALERT_THRESHOLD = 4;
 const DEFAULT_GENERATE_MAX_PER_RUN = 2;
 const DEFAULT_GENERATE_TIME_BUDGET_MS = 720_000; // 12 分钟
+
+/** 解析整数 env：非法或小于 min 时回退 fallback。min 默认 1（正整数）；传 0 允许零值。 */
+function parsePositiveIntEnv(raw: string | undefined, fallback: number, min = 1): number {
+  const parsed = Number.parseInt(raw ?? "", 10);
+  return Number.isInteger(parsed) && parsed >= min ? parsed : fallback;
+}
 
 function encodeValue(value: unknown): PipelineValue {
   if (value === null || value === undefined) {
@@ -156,14 +163,14 @@ function getLlmConfig(env: Env): LlmConfig | null {
     return null;
   }
 
-  const dimension = Number.parseInt(env.STRANDS_EMBEDDING_DIMENSION ?? "", 10);
+  const dimension = parsePositiveIntEnv(env.STRANDS_EMBEDDING_DIMENSION, 0);
 
   return {
     baseUrl: STRANDS_LLM_BASE_URL,
     apiKey: STRANDS_LLM_API_KEY,
     model: STRANDS_LLM_MODEL,
     embeddingModel: env.STRANDS_EMBEDDING_MODEL || undefined,
-    embeddingDimension: Number.isInteger(dimension) && dimension > 0 ? dimension : undefined,
+    embeddingDimension: dimension > 0 ? dimension : undefined,
   };
 }
 
@@ -233,10 +240,12 @@ async function runAssignment(env: Env): Promise<{
   llm: "configured" | "llm_not_configured";
 }> {
   const runStartedAt = Date.now();
-  const lookahead = Number.parseInt(env.LOOKAHEAD_DAYS ?? "", 10);
-  const lookaheadDays = Number.isInteger(lookahead) && lookahead >= 0 ? lookahead : DEFAULT_LOOKAHEAD_DAYS;
+  const lookaheadDays = parsePositiveIntEnv(env.LOOKAHEAD_DAYS, DEFAULT_LOOKAHEAD_DAYS, 0);
+  const alertThreshold = parsePositiveIntEnv(env.INVENTORY_ALERT_THRESHOLD, DEFAULT_INVENTORY_ALERT_THRESHOLD, 0);
+  const maxPerRun = parsePositiveIntEnv(env.GENERATE_MAX_PER_RUN, DEFAULT_GENERATE_MAX_PER_RUN);
+  const timeBudgetMs = parsePositiveIntEnv(env.GENERATE_TIME_BUDGET_MS, DEFAULT_GENERATE_TIME_BUDGET_MS);
   const llm = getLlmConfig(env);
-  const db = llm ? createTursoDb(env) : null;
+  const db = llm ? createTursoDb((statements) => callPipeline(env, statements)) : null;
   const actions: DateAction[] = [];
   const generated: GeneratedEntry[] = [];
 
@@ -246,15 +255,21 @@ async function runAssignment(env: Env): Promise<{
     try {
       let action = await assignForDate(env, date);
 
-      // 空库兜底：无库存可分配且 LLM 已配置时，现场生成一道入库后重试该日期（只重试一次）
+      // 空库兜底：无库存可分配且 LLM 已配置时，现场生成一道入库后重试该日期（只重试一次）。
+      // 受整次运行时间预算守卫：超预算则跳过生成、维持 failed。
       if (action.action === "failed" && action.message === "no stock puzzle available" && llm && db) {
-        try {
-          const entry = await generateOnePuzzle(db, llm, "empty-stock-fallback");
-          generated.push(entry);
-          console.log(`[Strands Cron] ${date}: 空库兜底生成成功 ${entry.id}（${entry.theme}），重试分配`);
-          action = await assignForDate(env, date);
-        } catch (genError) {
-          console.error(`[Strands Cron] ${date}: 空库兜底生成失败 —`, genError);
+        const elapsedMs = Date.now() - runStartedAt;
+        if (elapsedMs > timeBudgetMs) {
+          console.warn(`[Strands Cron] ${date}: 空库兜底跳过生成：已耗时 ${elapsedMs}ms 超过预算 ${timeBudgetMs}ms`);
+        } else {
+          try {
+            const entry = await generateOnePuzzle(db, llm, "empty-stock-fallback");
+            generated.push(entry);
+            console.log(`[Strands Cron] ${date}: 空库兜底生成成功 ${entry.id}（${entry.theme}），重试分配`);
+            action = await assignForDate(env, date);
+          } catch (genError) {
+            console.error(`[Strands Cron] ${date}: 空库兜底生成失败 —`, genError);
+          }
         }
       }
 
@@ -271,17 +286,9 @@ async function runAssignment(env: Env): Promise<{
   ]);
   let inventory = Number(inventoryRows[0]?.total ?? 0);
 
-  const threshold = Number.parseInt(env.INVENTORY_ALERT_THRESHOLD ?? "", 10);
-  const alertThreshold = Number.isInteger(threshold) && threshold >= 0 ? threshold : DEFAULT_INVENTORY_ALERT_THRESHOLD;
-
   // 库存补货：库存低于阈值且 LLM 已配置时循环生成，受单次上限与总时间预算双重限制
   let restockFailures = 0;
   if (llm && db && inventory < alertThreshold) {
-    const maxPerRunRaw = Number.parseInt(env.GENERATE_MAX_PER_RUN ?? "", 10);
-    const maxPerRun = Number.isInteger(maxPerRunRaw) && maxPerRunRaw > 0 ? maxPerRunRaw : DEFAULT_GENERATE_MAX_PER_RUN;
-    const budgetRaw = Number.parseInt(env.GENERATE_TIME_BUDGET_MS ?? "", 10);
-    const timeBudgetMs = Number.isInteger(budgetRaw) && budgetRaw > 0 ? budgetRaw : DEFAULT_GENERATE_TIME_BUDGET_MS;
-
     let restocked = 0;
     while (inventory < alertThreshold && restocked < maxPerRun) {
       const elapsedMs = Date.now() - runStartedAt;
@@ -323,9 +330,16 @@ async function runAssignment(env: Env): Promise<{
 export default {
   async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(
-      runAssignment(env).then((summary) => {
-        console.log(`[Strands Cron] summary: ${JSON.stringify(summary)}`);
-      }),
+      runAssignment(env)
+        .then((summary) => {
+          console.log(`[Strands Cron] summary: ${JSON.stringify(summary)}`);
+        })
+        .catch(async (error: unknown) => {
+          // 顶层故障（如 Turso 不可用）也要告警，不能只留在日志里
+          const message = error instanceof Error ? error.message : String(error);
+          console.error(`[Strands Cron] runAssignment 顶层失败: ${message}`, error);
+          await sendAlert(env, `cron 运行顶层失败: ${message}`);
+        }),
     );
   },
 

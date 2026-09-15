@@ -35,7 +35,7 @@ export interface Combination {
 export function findValidCombinations({
   spangrams,
   words,
-  targetLength = 48,
+  targetLength = TOTAL_CELLS,
   maxResults = 200,
 }: {
   spangrams: string[];
