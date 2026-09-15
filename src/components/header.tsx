@@ -195,10 +195,10 @@ export default function Header() {
                 />
                 <DialogPrimitive.Content
                   className={cn(
-                    "fixed inset-y-0 left-0 z-50 flex h-[100dvh] w-[min(92vw,26rem)] flex-col overflow-hidden border-r border-violet-100 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(250,245,255,0.96))] shadow-[28px_0_90px_rgba(24,24,27,0.22)] outline-none will-change-transform",
+                    "fixed inset-y-0 left-0 lg:left-[calc((100vw-64rem)/2+1rem)] z-50 flex h-[100dvh] w-[min(92vw,26rem)] flex-col overflow-hidden border-r border-violet-100 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(250,245,255,0.96))] shadow-[28px_0_90px_rgba(24,24,27,0.22)] outline-none will-change-transform",
                     "transition-[transform,opacity] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
                     "data-[state=open]:translate-x-0 data-[state=open]:opacity-100 data-[state=open]:scale-100",
-                    "data-[state=closed]:-translate-x-[calc(100%+3rem)] data-[state=closed]:opacity-0 data-[state=closed]:scale-[0.985]",
+                    "data-[state=closed]:-translate-x-[calc(100%+3rem+max(0px,(100vw-64rem)/2))] data-[state=closed]:opacity-0 data-[state=closed]:scale-[0.985]",
                   )}
                 >
                   <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-r from-transparent to-violet-200/20" />

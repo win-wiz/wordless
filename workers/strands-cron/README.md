@@ -1,13 +1,27 @@
 # wordless-strands-cron
 
-Strands 每日题分配的 Cloudflare Cron Worker。每天 UTC 00:05（北京时间 08:05）触发，
+Strands 每日题分配 + 库存补货的 Cloudflare Cron Worker。每天 UTC 00:05（北京时间 08:05）触发，
 从 Turso `strands_puzzles` 库存（`used_at IS NULL`，最新创建优先）取题写入 `daily_strands`，
 覆盖今天起 `LOOKAHEAD_DAYS`（默认 3）天内未排期的日期，并把题目的 `used_at` 标记掉。
 
-**职责边界**：只做分配，不做 LLM 生成。库存不足（< `INVENTORY_ALERT_THRESHOLD`，默认 4）
-或分配失败时，向 `ALERT_WEBHOOK_URL` POST `{"text": ...}` 告警；补货请运行
-`pnpm db:generate-strands-puzzles` 后用 `scripts/sync-local-db-to-turso.js` 同步到 Turso。
-本地等价脚本是 `pnpm db:assign-daily-strands`（多了现场生成/补文章的重逻辑）。
+**职责边界**：分配 + （可选的）LLM 现场生成。配置了 `STRANDS_LLM_BASE_URL` / `STRANDS_LLM_API_KEY` /
+`STRANDS_LLM_MODEL` 三个 secret 后启用生成能力（管线移植自 `scripts/lib/strands-generator.js`，
+prompt 与校验规则逐字保留）；未配置时退化为"只分配不生成"，库存不足仅告警。
+本地等价脚本是 `pnpm db:assign-daily-strands` 与 `pnpm db:generate-strands-puzzles`。
+
+## 生成行为
+
+- **空库兜底**：某日期分配时无库存（"no stock puzzle available"），且 LLM 已配置，
+  现场 `generateStrandsPuzzle` 生成一道入库，然后重试该日期的分配（只重试一次）；
+  生成失败则维持 failed 并告警。
+- **库存补货**：分配循环结束后，库存 < `INVENTORY_ALERT_THRESHOLD` 且 LLM 已配置时，
+  循环生成直到库存达标、或成功生成数达到 `GENERATE_MAX_PER_RUN`（默认 2）、
+  或本次运行累计耗时超过 `GENERATE_TIME_BUDGET_MS`（默认 720000，12 分钟）。
+  单题生成失败记日志并停止本轮补货（管线内部已有 3 轮重试，配置错误时空转
+  重试只会刷 LLM 请求）。
+- **摘要与告警**：`/run` 返回与日志摘要中包含 `generated: [{id, theme, topic, reason}]`
+  和 `llm: "configured" | "llm_not_configured"`；库存不足告警文案不变，
+  补货生成全部失败且库存仍不足时追加一条告警。
 
 ## 配置
 
@@ -19,8 +33,14 @@ Strands 每日题分配的 Cloudflare Cron Worker。每天 UTC 00:05（北京时
 | `TURSO_AUTH_TOKEN` | 是 | Turso 访问令牌 |
 | `ALERT_WEBHOOK_URL` | 否 | 库存告警 webhook（Slack/Discord 兼容格式） |
 | `MANUAL_TRIGGER_TOKEN` | 否 | 配置后 `/run?token=...` 需要匹配，防止公开触发 |
+| `STRANDS_LLM_BASE_URL` | 生成必需 | LLM OpenAI 兼容端点（如硅基流动 `https://api.siliconflow.cn/v1`） |
+| `STRANDS_LLM_API_KEY` | 生成必需 | LLM API Key |
+| `STRANDS_LLM_MODEL` | 生成必需 | LLM 对话模型（如 `deepseek-ai/DeepSeek-V3`） |
+| `STRANDS_EMBEDDING_MODEL` | 否 | embedding 模型（如 `BAAI/bge-m3`）；缺省时主题去重降级为精确匹配 |
+| `STRANDS_EMBEDDING_DIMENSION` | 否 | 强制校验 embedding 维度，不匹配的向量降级为精确匹配 |
 
-`LOOKAHEAD_DAYS`、`INVENTORY_ALERT_THRESHOLD` 在 `wrangler.toml` 的 `[vars]` 中调整。
+`LOOKAHEAD_DAYS`、`INVENTORY_ALERT_THRESHOLD`、`GENERATE_MAX_PER_RUN`、`GENERATE_TIME_BUDGET_MS`
+在 `wrangler.toml` 的 `[vars]` 中调整。
 
 ## 常用命令
 

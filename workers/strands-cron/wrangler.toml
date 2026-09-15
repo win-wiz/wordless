@@ -9,9 +9,18 @@ crons = ["5 0 * * *"]
 [vars]
 LOOKAHEAD_DAYS = "3"
 INVENTORY_ALERT_THRESHOLD = "4"
+# 单次运行最多现场生成的题数（空库兜底 + 库存补货共用 LLM 管线，补货受此上限约束）
+GENERATE_MAX_PER_RUN = "2"
+# 单次运行总时间预算（毫秒），补货循环超过即停；默认 720000 = 12 分钟
+GENERATE_TIME_BUDGET_MS = "720000"
 
 # 以下通过 wrangler secret put 配置（勿写入本文件）:
-#   TURSO_DATABASE_URL  - Turso 库地址（https://xxx.turso.io）
-#   TURSO_AUTH_TOKEN    - Turso 访问令牌
-#   ALERT_WEBHOOK_URL   - （可选）库存不足告警 webhook，POST {text}
-#   MANUAL_TRIGGER_TOKEN - （可选）手动触发 /run 的访问令牌
+#   TURSO_DATABASE_URL       - Turso 库地址（https://xxx.turso.io）
+#   TURSO_AUTH_TOKEN         - Turso 访问令牌
+#   ALERT_WEBHOOK_URL        - （可选）库存不足告警 webhook，POST {text}
+#   MANUAL_TRIGGER_TOKEN     - （可选）手动触发 /run 的访问令牌
+#   STRANDS_LLM_BASE_URL     - （可选）LLM OpenAI 兼容端点，三者齐备才启用现场生成
+#   STRANDS_LLM_API_KEY      - （可选）LLM API Key
+#   STRANDS_LLM_MODEL        - （可选）LLM 对话模型
+#   STRANDS_EMBEDDING_MODEL  - （可选）embedding 模型，缺省时主题去重降级为精确匹配
+#   STRANDS_EMBEDDING_DIMENSION - （可选）强制校验 embedding 维度，不匹配则降级

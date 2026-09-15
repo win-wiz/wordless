@@ -1,6 +1,16 @@
-// Strands 每日题分配 Cron Worker
-// 职责：从 strands_puzzles 库存中取题写入 daily_strands（对照 scripts/assign-daily-strands.js 的轻量部分）。
-// 不负责 LLM 生成新题 —— 库存不足时通过 ALERT_WEBHOOK_URL 告警，由人工跑 pnpm db:generate-strands-puzzles 补货。
+// Strands 每日题分配 + 库存补货 Cron Worker
+// 职责：
+//   1. 从 strands_puzzles 库存中取题写入 daily_strands（对照 scripts/assign-daily-strands.js 的轻量部分）；
+//   2. 配置了 STRANDS_LLM_* 时具备 LLM 现场生成能力（管线移植自 scripts/lib/strands-generator.js）：
+//      - 空库兜底：某日期无库存可分配时现场生成一道入库并重试该日期（只重试一次）；
+//      - 库存补货：分配结束后库存低于 INVENTORY_ALERT_THRESHOLD 时循环生成补货，
+//        受 GENERATE_MAX_PER_RUN 与 GENERATE_TIME_BUDGET_MS 双重限制。
+//   未配置 LLM 时退化为"只分配不生成"，库存不足通过 ALERT_WEBHOOK_URL 告警。
+
+import { createTursoDb } from "./db";
+import { generateStrandsPuzzle, insertStrandsPuzzle } from "./generator";
+import type { GeneratedPuzzle, StrandsDb } from "./generator";
+import type { LlmConfig } from "./llm";
 
 export interface Env {
   TURSO_DATABASE_URL: string;
@@ -9,6 +19,13 @@ export interface Env {
   MANUAL_TRIGGER_TOKEN?: string;
   LOOKAHEAD_DAYS?: string;
   INVENTORY_ALERT_THRESHOLD?: string;
+  STRANDS_LLM_BASE_URL?: string;
+  STRANDS_LLM_API_KEY?: string;
+  STRANDS_LLM_MODEL?: string;
+  STRANDS_EMBEDDING_MODEL?: string;
+  STRANDS_EMBEDDING_DIMENSION?: string;
+  GENERATE_MAX_PER_RUN?: string;
+  GENERATE_TIME_BUDGET_MS?: string;
 }
 
 interface PipelineValue {
@@ -26,6 +43,8 @@ type Row = Record<string, string | number | null>;
 
 const DEFAULT_LOOKAHEAD_DAYS = 3;
 const DEFAULT_INVENTORY_ALERT_THRESHOLD = 4;
+const DEFAULT_GENERATE_MAX_PER_RUN = 2;
+const DEFAULT_GENERATE_TIME_BUDGET_MS = 720_000; // 12 分钟
 
 function encodeValue(value: unknown): PipelineValue {
   if (value === null || value === undefined) {
@@ -69,7 +88,7 @@ function mapRows(result: PipelineResult): Row[] {
   });
 }
 
-async function callPipeline(env: Env, statements: Array<{ sql: string; args?: unknown[] }>): Promise<Row[][]> {
+export async function callPipeline(env: Env, statements: Array<{ sql: string; args?: unknown[] }>): Promise<Row[][]> {
   const baseUrl = env.TURSO_DATABASE_URL.replace(/^libsql:\/\//, "https://").replace(/\/$/, "");
   const response = await fetch(`${baseUrl}/v2/pipeline`, {
     method: "POST",
@@ -130,11 +149,36 @@ async function sendAlert(env: Env, message: string): Promise<void> {
   }
 }
 
+/** STRANDS_LLM_BASE_URL / API_KEY / MODEL 三者齐备才返回配置，否则返回 null（跳过生成）。 */
+function getLlmConfig(env: Env): LlmConfig | null {
+  const { STRANDS_LLM_BASE_URL, STRANDS_LLM_API_KEY, STRANDS_LLM_MODEL } = env;
+  if (!STRANDS_LLM_BASE_URL || !STRANDS_LLM_API_KEY || !STRANDS_LLM_MODEL) {
+    return null;
+  }
+
+  const dimension = Number.parseInt(env.STRANDS_EMBEDDING_DIMENSION ?? "", 10);
+
+  return {
+    baseUrl: STRANDS_LLM_BASE_URL,
+    apiKey: STRANDS_LLM_API_KEY,
+    model: STRANDS_LLM_MODEL,
+    embeddingModel: env.STRANDS_EMBEDDING_MODEL || undefined,
+    embeddingDimension: Number.isInteger(dimension) && dimension > 0 ? dimension : undefined,
+  };
+}
+
 interface DateAction {
   date: string;
   action: "skip" | "assigned" | "failed";
   puzzleId?: string;
   message?: string;
+}
+
+interface GeneratedEntry {
+  id: string;
+  theme: string;
+  topic: string;
+  reason: "empty-stock-fallback" | "inventory-restock";
 }
 
 async function assignForDate(env: Env, date: string): Promise<DateAction> {
@@ -171,16 +215,50 @@ async function assignForDate(env: Env, date: string): Promise<DateAction> {
   return { date, action: "assigned", puzzleId: String(puzzle.id) };
 }
 
-async function runAssignment(env: Env): Promise<{ actions: DateAction[]; inventory: number }> {
+/** 现场生成一道题并写入库存，返回登记条目；失败抛错由调用方记录。 */
+async function generateOnePuzzle(
+  db: StrandsDb,
+  llm: LlmConfig,
+  reason: GeneratedEntry["reason"],
+): Promise<GeneratedEntry> {
+  const puzzle: GeneratedPuzzle = await generateStrandsPuzzle(db, llm);
+  const { id } = await insertStrandsPuzzle(db, puzzle);
+  return { id, theme: puzzle.theme, topic: puzzle.topic, reason };
+}
+
+async function runAssignment(env: Env): Promise<{
+  actions: DateAction[];
+  inventory: number;
+  generated: GeneratedEntry[];
+  llm: "configured" | "llm_not_configured";
+}> {
+  const runStartedAt = Date.now();
   const lookahead = Number.parseInt(env.LOOKAHEAD_DAYS ?? "", 10);
   const lookaheadDays = Number.isInteger(lookahead) && lookahead >= 0 ? lookahead : DEFAULT_LOOKAHEAD_DAYS;
+  const llm = getLlmConfig(env);
+  const db = llm ? createTursoDb(env) : null;
   const actions: DateAction[] = [];
+  const generated: GeneratedEntry[] = [];
 
   for (let offset = 0; offset <= lookaheadDays; offset += 1) {
     const date = utcDateKey(offset);
 
     try {
-      actions.push(await assignForDate(env, date));
+      let action = await assignForDate(env, date);
+
+      // 空库兜底：无库存可分配且 LLM 已配置时，现场生成一道入库后重试该日期（只重试一次）
+      if (action.action === "failed" && action.message === "no stock puzzle available" && llm && db) {
+        try {
+          const entry = await generateOnePuzzle(db, llm, "empty-stock-fallback");
+          generated.push(entry);
+          console.log(`[Strands Cron] ${date}: 空库兜底生成成功 ${entry.id}（${entry.theme}），重试分配`);
+          action = await assignForDate(env, date);
+        } catch (genError) {
+          console.error(`[Strands Cron] ${date}: 空库兜底生成失败 —`, genError);
+        }
+      }
+
+      actions.push(action);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       console.error(`[Strands Cron] ${date}: failed — ${message}`);
@@ -191,10 +269,42 @@ async function runAssignment(env: Env): Promise<{ actions: DateAction[]; invento
   const [inventoryRows] = await callPipeline(env, [
     { sql: "SELECT COUNT(*) AS total FROM strands_puzzles WHERE used_at IS NULL" },
   ]);
-  const inventory = Number(inventoryRows[0]?.total ?? 0);
+  let inventory = Number(inventoryRows[0]?.total ?? 0);
 
   const threshold = Number.parseInt(env.INVENTORY_ALERT_THRESHOLD ?? "", 10);
   const alertThreshold = Number.isInteger(threshold) && threshold >= 0 ? threshold : DEFAULT_INVENTORY_ALERT_THRESHOLD;
+
+  // 库存补货：库存低于阈值且 LLM 已配置时循环生成，受单次上限与总时间预算双重限制
+  let restockFailures = 0;
+  if (llm && db && inventory < alertThreshold) {
+    const maxPerRunRaw = Number.parseInt(env.GENERATE_MAX_PER_RUN ?? "", 10);
+    const maxPerRun = Number.isInteger(maxPerRunRaw) && maxPerRunRaw > 0 ? maxPerRunRaw : DEFAULT_GENERATE_MAX_PER_RUN;
+    const budgetRaw = Number.parseInt(env.GENERATE_TIME_BUDGET_MS ?? "", 10);
+    const timeBudgetMs = Number.isInteger(budgetRaw) && budgetRaw > 0 ? budgetRaw : DEFAULT_GENERATE_TIME_BUDGET_MS;
+
+    let restocked = 0;
+    while (inventory < alertThreshold && restocked < maxPerRun) {
+      const elapsedMs = Date.now() - runStartedAt;
+      if (elapsedMs > timeBudgetMs) {
+        console.warn(`[Strands Cron] 补货停止：已耗时 ${elapsedMs}ms 超过预算 ${timeBudgetMs}ms`);
+        break;
+      }
+
+      try {
+        const entry = await generateOnePuzzle(db, llm, "inventory-restock");
+        generated.push(entry);
+        restocked += 1;
+        inventory += 1;
+        console.log(`[Strands Cron] 补货生成成功 ${entry.id}（${entry.theme}），库存 ${inventory}`);
+      } catch (genError) {
+        restockFailures += 1;
+        console.error("[Strands Cron] 补货生成失败，停止本轮补货 —", genError);
+        // 单题失败说明管线内部 3 轮重试已耗尽，立刻重试大概率同样失败，
+        // 且在配置错误（401 等）场景下"失败→继续"会在预算内空转刷 LLM 请求，故直接停
+        break;
+      }
+    }
+  }
 
   const failed = actions.filter((action) => action.action === "failed");
   if (failed.length > 0) {
@@ -203,8 +313,11 @@ async function runAssignment(env: Env): Promise<{ actions: DateAction[]; invento
   if (inventory < alertThreshold) {
     await sendAlert(env, `Strands 库存不足：剩余 ${inventory} 道（阈值 ${alertThreshold}），请尽快运行 pnpm db:generate-strands-puzzles 补货`);
   }
+  if (llm && inventory < alertThreshold && restockFailures > 0 && generated.filter((g) => g.reason === "inventory-restock").length === 0) {
+    await sendAlert(env, `Strands 补货生成全部失败（${restockFailures} 次），库存仍不足：剩余 ${inventory} 道（阈值 ${alertThreshold}），请检查 LLM 配置或人工补货`);
+  }
 
-  return { actions, inventory };
+  return { actions, inventory, generated, llm: llm ? "configured" : "llm_not_configured" };
 }
 
 export default {
