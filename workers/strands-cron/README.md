@@ -49,6 +49,22 @@ prompt 与校验规则逐字保留）；未配置时退化为"只分配不生成
 pnpm strands-cron:dev        # 本地调试（读取 .dev.vars）
 pnpm strands-cron:typecheck  # 类型检查
 pnpm strands-cron:deploy     # 部署到 Cloudflare
+pnpm strands-cron:sync-secrets # 从 .env.local 一键同步 Strands 相关 secrets
+```
+
+同步脚本默认只推送 Strands cron 需要的这些 key，不会把整份 `.env.local` 全量上传：
+
+- `STRANDS_LLM_BASE_URL`
+- `STRANDS_LLM_API_KEY`
+- `STRANDS_LLM_MODEL`
+- `STRANDS_EMBEDDING_MODEL`（若存在）
+- `STRANDS_EMBEDDING_DIMENSION`（若存在）
+- `MANUAL_TRIGGER_TOKEN`（若存在）
+
+也可以只做预检查，不实际上传：
+
+```bash
+pnpm strands-cron:sync-secrets -- --dry-run
 ```
 
 手动触发一次分配（线上）：

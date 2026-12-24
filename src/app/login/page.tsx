@@ -11,7 +11,7 @@ import { useAuthSession } from "@/hooks/use-auth-session";
 
 function LoginCardSkeleton() {
   return (
-    <main className="flex min-h-[calc(100vh-160px)] items-center justify-center px-4 py-12">
+    <main className="flex min-h-[calc(100dvh-160px)] items-center justify-center px-4 py-12">
       <div className="w-full max-w-md rounded-3xl border border-violet-100 bg-white p-8 shadow-[0_20px_60px_rgba(139,92,246,0.12)]">
         <div className="mb-6 h-5 w-28 rounded bg-violet-100" />
         <div className="mb-8 space-y-3 text-center">
@@ -44,7 +44,7 @@ function LoginPageContent() {
   }, [isAuthenticated, redirectTarget, router]);
 
   return (
-    <main className="flex min-h-[calc(100vh-160px)] items-center justify-center px-4 py-12">
+    <main className="flex min-h-[calc(100dvh-160px)] items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <AuthLoginPanel redirectTarget={redirectTarget} showBackLink />
       </div>

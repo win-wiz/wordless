@@ -26,19 +26,19 @@ export default function WaffleBoardSkeleton({
   return (
     <WaffleGameFrame
       board={(
-        <div className="rounded-[36px] border border-slate-200 bg-slate-50/90 px-6 py-7 shadow-[0_18px_55px_rgba(15,23,42,0.08)] backdrop-blur md:px-8">
-          <div className="mx-auto grid w-fit grid-cols-5 gap-3">
+        <div className="mx-auto w-full max-w-[416px] rounded-[36px] border border-slate-200 bg-slate-50/90 px-6 py-7 shadow-[0_18px_55px_rgba(15,23,42,0.08)] backdrop-blur md:max-w-[592px] md:px-8">
+          <div className="mx-auto grid w-full max-w-[368px] grid-cols-5 gap-3 md:max-w-[528px]">
             {WAFFLE_BOARD_MASK.flatMap((row, rowIndex) =>
               row.map((hasTile, colIndex) =>
                 hasTile ? (
                   <div
                     key={`${rowIndex}-${colIndex}`}
-                    className="h-16 w-16 animate-pulse rounded-2xl bg-slate-200/80 shadow-[0_12px_24px_rgba(71,85,105,0.12)] md:h-20 md:w-20"
+                    className="aspect-square w-full animate-pulse rounded-2xl bg-slate-200/80 shadow-[0_12px_24px_rgba(71,85,105,0.12)]"
                   />
                 ) : (
                   <div
                     key={`${rowIndex}-${colIndex}`}
-                    className="h-16 w-16 rounded-2xl bg-transparent md:h-20 md:w-20"
+                    className="aspect-square w-full rounded-2xl bg-transparent"
                   />
                 ),
               ),

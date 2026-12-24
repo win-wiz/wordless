@@ -1,0 +1,20 @@
+name = "wordless-word-search-cron"
+main = "src/index.ts"
+compatibility_date = "2025-03-10"
+
+[triggers]
+# UTC 00:12 = 北京时间 08:12，与 strands-cron（00:05）错开几分钟；每日题日期按 UTC 计算
+crons = ["12 0 * * *"]
+
+[vars]
+LOOKAHEAD_DAYS = "3"
+# daily 池每档（easy/medium/hard）未消耗余量低于该值（约两周用量）触发补货告警
+DAILY_POOL_ALERT_THRESHOLD = "14"
+# practice 池每档远端实际行数低于该值触发补货/同步告警（按远端表内容判断，不假设本地库存）
+PRACTICE_POOL_ALERT_THRESHOLD = "300"
+
+# 以下通过 wrangler secret put 配置（勿写入本文件）:
+#   TURSO_DATABASE_URL   - Turso 库地址（https://xxx.turso.io；dev 调试可指向本地 sqld，如 http://127.0.0.1:8080）
+#   TURSO_AUTH_TOKEN     - Turso 访问令牌（本地 sqld 无鉴权时任填）
+#   ALERT_WEBHOOK_URL    - （可选）库存/失败告警 webhook，POST {text}
+#   MANUAL_TRIGGER_TOKEN - （可选）手动触发 /run 的访问令牌

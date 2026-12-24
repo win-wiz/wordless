@@ -29,7 +29,7 @@ export default function TermsOfService() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-zinc-50 to-white py-16 md:py-20">
+    <div className="min-h-dvh bg-gradient-to-b from-zinc-50 to-white py-16 md:py-20">
       <div className="container mx-auto max-w-4xl px-4">
         {/* 标题区域 */}
         <div className="text-center mb-12">

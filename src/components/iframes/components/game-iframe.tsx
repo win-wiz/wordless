@@ -71,7 +71,7 @@ const GameIframe: React.FC<GameFrameProps> = memo(({ src, title }) => {
   }, []);
 
   return (
-    <div ref={iframeRef} className="w-full h-screen flex items-center justify-center">
+    <div ref={iframeRef} className="w-full h-dvh flex items-center justify-center">
       <iframe
         src={src}
         title={title}

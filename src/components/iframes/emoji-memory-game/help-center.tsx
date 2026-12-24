@@ -17,7 +17,7 @@ const HelpCenter: React.FC<HelpCenterProps> = ({ className, onClose }) => {
   return (
     <main
       id='help-center'
-      className={`min-h-screen ${className || ''}`}
+      className={`min-h-dvh ${className || ''}`}
       role='main'
       aria-labelledby='help-center-title'
     >

@@ -33,7 +33,7 @@ const KeyRow = memo(({
   disabled: boolean,
 }) => {
   return (
-    <div className="flex justify-center md:space-x-2 space-x-1">
+    <div className="flex w-full justify-center gap-1 md:gap-2">
       {letters.map(letter => (
         <KeyButton
           key={letter}
@@ -75,7 +75,8 @@ const KeyButton = memo(({
       disabled={disabled}
       onClick={() => onClick(keyId)}
       className={cn(
-        `md:w-14 md:h-14 w-8 h-8 
+        `h-11 min-w-0 flex-1 text-xs
+        md:h-14 md:w-14 md:flex-none md:text-base
         rounded-md font-bold 
         text-zinc-700
         border border-violet-100
@@ -155,7 +156,7 @@ function KeyBoard({
   ], []);
 
   return (
-    <div className="flex flex-col mt-5 justify-center w-full space-y-2">
+    <div className="mx-auto mt-5 flex w-full max-w-[500px] flex-col justify-center space-y-2 md:max-w-none">
       <div
         aria-live="polite"
         className="mb-1 text-center text-sm font-medium text-violet-600 animate-fadeIn"
@@ -181,7 +182,7 @@ function KeyBoard({
       />
 
       {/* 第三行 */}
-      <div className="flex justify-center md:space-x-2 space-x-1">
+      <div className="flex w-full justify-center gap-1 md:gap-2">
         <KeyButton
           keyId="Del"
           label="Del"
@@ -189,7 +190,7 @@ function KeyBoard({
           onClick={handleDelete}
           pressedKey={activeKeyboardKey}
           disabled={!canUseKeyboard}
-          className="md:w-20 w-14 bg-violet-100 hover:bg-violet-200 border-violet-200 text-violet-700"
+          className="flex-[1.5] md:w-20 md:flex-none bg-violet-100 hover:bg-violet-200 border-violet-200 text-violet-700"
         />
         {keyboardRows[2]?.map(letter => (
           <KeyButton
@@ -219,7 +220,7 @@ function KeyBoard({
           pressedKey={activeKeyboardKey}
           disabled={!isEnterEnabled}
           className={cn(
-            "md:w-20 w-14",
+            "flex-[1.5] md:w-20 md:flex-none",
             isProcessingEnter
               ? "bg-violet-300 text-white border-violet-200"
               : isEnterEnabled

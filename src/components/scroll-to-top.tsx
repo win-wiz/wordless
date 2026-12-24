@@ -49,7 +49,7 @@ const ScrollToTopButton = memo(function ScrollToTopButton({
 }) {
   const buttonClassName = useMemo(() => {
     return cn(
-      "fixed bottom-8 rounded-full right-8 z-50 bg-violet-500 hover:bg-violet-600 shadow-lg transition-all duration-300 ease-in-out",
+      "fixed bottom-[max(2rem,env(safe-area-inset-bottom))] rounded-full right-8 z-50 bg-violet-500 hover:bg-violet-600 shadow-lg transition-all duration-300 ease-in-out",
       "hover:scale-110",
       showTopBtn
         ? "opacity-100 translate-y-0"

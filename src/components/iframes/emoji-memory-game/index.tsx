@@ -255,7 +255,7 @@ export const Help = memo(function Help({
   
   return (
     <div className={cn(
-      "min-h-screen bg-gradient-to-br from-gray-50 to-purple-50/30",
+      "min-h-dvh bg-gradient-to-br from-gray-50 to-purple-50/30",
       className
     )}>
       <div className="container mx-auto px-4 py-8">

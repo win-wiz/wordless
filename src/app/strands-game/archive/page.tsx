@@ -28,7 +28,7 @@ export default async function StrandsArchivePage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[#f5f0ea]">
+    <div className="flex min-h-dvh w-full flex-col bg-[#f5f0ea]">
       <div className="mx-auto w-full max-w-3xl px-4 py-10">
         <header className="mb-8 flex flex-col gap-2">
           <h1 className="text-3xl font-bold tracking-tight text-stone-800">

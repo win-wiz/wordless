@@ -7,7 +7,7 @@ const EMOJI_GAME_URL = 'https://emoji-kitchen.emojis.click/en';
 const DynamicGameFrame = dynamic<GameFrameProps>(() => import('@/components/iframes/components/game-iframe').then(mod => mod.default), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-screen flex items-center justify-center bg-gray-50">
+    <div className="w-full h-dvh flex items-center justify-center bg-gray-50">
       <div className="animate-pulse">
         <div className="w-16 h-16 border-4 border-gray-200 rounded-full" />
       </div>

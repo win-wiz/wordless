@@ -59,8 +59,8 @@ function getTileClasses({
   state: WaffleTileState;
 }) {
   return cn(
-    "relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border text-2xl font-bold uppercase",
-    "shadow-sm transition duration-200 ease-out md:h-20 md:w-20",
+    "relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl border text-2xl font-bold uppercase",
+    "shadow-sm transition duration-200 ease-out",
     "hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.97]",
     "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:ring-offset-2",
     getTileStatePalette(state),
@@ -90,8 +90,8 @@ function AnimatedSwapTile({
   return (
     <div
       className={cn(
-        "absolute flex h-16 w-16 items-center justify-center rounded-2xl border text-2xl font-bold uppercase shadow-xl",
-        "transition-transform duration-300 ease-out md:h-20 md:w-20",
+        "absolute flex h-[calc((100%-3rem)/5)] w-[calc((100%-3rem)/5)] items-center justify-center rounded-2xl border text-2xl font-bold uppercase shadow-xl",
+        "transition-transform duration-300 ease-out",
         getTileStatePalette(state),
       )}
       style={{
@@ -136,13 +136,13 @@ export const WaffleGameBoard = memo(function WaffleGameBoard({
   return (
     <div
       className={cn(
-        "rounded-[36px] border border-slate-200 bg-slate-50/90 px-6 py-7 shadow-[0_18px_55px_rgba(15,23,42,0.08)] backdrop-blur md:px-8",
+        "mx-auto w-full max-w-[416px] rounded-[36px] border border-slate-200 bg-slate-50/90 px-6 py-7 shadow-[0_18px_55px_rgba(15,23,42,0.08)] backdrop-blur md:max-w-[592px] md:px-8",
         solved && !isShowingSolution && "animate-waffle-solved",
       )}
     >
       <div
         ref={boardRef}
-        className="relative mx-auto grid w-fit grid-cols-5 gap-3"
+        className="relative mx-auto grid w-full max-w-[368px] grid-cols-5 gap-3 md:max-w-[528px]"
       >
         {boardCells.flatMap((row, rowIndex) =>
           row.map((cell, colIndex) =>
@@ -169,7 +169,7 @@ export const WaffleGameBoard = memo(function WaffleGameBoard({
             ) : (
               <div
                 key={`${rowIndex}-${colIndex}`}
-                className="h-16 w-16 rounded-2xl bg-transparent md:h-20 md:w-20"
+                className="aspect-square w-full rounded-2xl bg-transparent"
               />
             ),
           ),

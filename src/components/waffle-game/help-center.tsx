@@ -12,7 +12,7 @@ const HelpCenter: React.FC = () => {
   return (
     <main
       id='help-center'
-      className='min-h-screen'
+      className='min-h-dvh'
       role='main'
       aria-labelledby='help-center-title'
     >

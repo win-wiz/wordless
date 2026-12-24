@@ -1,5 +1,5 @@
 import "@/styles/globals.css";
-import { type Metadata } from "next";
+import { type Metadata, type Viewport } from "next";
 import { Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner"
 import Header from "@/components/header";
@@ -27,6 +27,13 @@ export const metadata: Metadata = {
   }
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#8b5cf6",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -49,14 +56,7 @@ export default function RootLayout({
           </AuthDialogProvider>
         </AuthSessionProvider>
         {shouldLoadAds ? <AdSenseInitializer /> : null}
-        
-        {/* AMP auto-ads tag. Disabled because it conflicts with standard AdSense. */}
-        {/* <Script 
-          async 
-          custom-element="amp-auto-ads"
-          src="https://cdn.ampproject.org/v0/amp-auto-ads-0.1.js"
-        /> */}
-        
+
         <Toaster position="top-right" richColors duration={2000} />
         <UseGoogleAnalysic />
       </body>

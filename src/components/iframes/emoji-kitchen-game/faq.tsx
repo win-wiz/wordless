@@ -35,7 +35,7 @@ const FAQ: React.FC = React.memo(() => {
   } = useFAQ();
 
   return (
-    <div className='relative min-h-screen'>
+    <div className='relative min-h-dvh'>
       {/* Waffle texture background */}
       <div className='absolute inset-0 opacity-3'>
         <div className='w-full h-full' style={backgroundStyle}></div>

@@ -1,8 +1,8 @@
 /**
  * Strands 网格引擎的求解器子集（Worker 生成用）。
  *
- * 移植自根目录 src/lib/strands-engine.js，但刻意裁剪：只保留 grid-solver.ts
- * 实际 import 的导出（常量 + cellAt/setCell/defined/pathTouchesOppositeEdges）。
+ * 移植自根目录 src/lib/strands-engine.js，但刻意裁剪：只保留 Worker 内
+ * 实际 import 的导出（grid-solver.ts 的常量与函数，及 generator.ts 的 TOTAL_CELLS）。
  * 客户端运行时逻辑（evaluateSubmission、updateStrandsStats、buildShareText、
  * getSmoothPath、findPathForWord、isPracticeDate 等）在 Worker 内无引用，未移植；
  * 如需同步请以 src/lib/strands-engine.js 为准。

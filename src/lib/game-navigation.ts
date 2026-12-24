@@ -8,6 +8,7 @@ export type GameNavigationIcon =
   | "kitchen"
   | "stack"
   | "strands"
+  | "search"
   | "memory";
 
 export type GameNavigationItem = {
@@ -69,6 +70,19 @@ export const GAME_NAVIGATION_ITEMS: readonly GameNavigationItem[] = [
     href: "/strands-game",
     source: "local",
     icon: "strands",
+    isNew: true,
+    modeSupport: "toggle",
+    includeInMobileSidebar: true,
+    includeInMoreGames: true,
+  },
+  {
+    id: "word-search",
+    title: "Word Search",
+    shortTitle: "Word Search",
+    tagline: "Hunt hidden words in all directions",
+    href: "/word-search-game",
+    source: "local",
+    icon: "search",
     isNew: true,
     modeSupport: "toggle",
     includeInMobileSidebar: true,

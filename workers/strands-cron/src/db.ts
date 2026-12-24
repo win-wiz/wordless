@@ -7,7 +7,7 @@
 
 import type { StrandsDb } from "./generator";
 
-type Row = Record<string, string | number | null>;
+export type Row = Record<string, string | number | null>;
 
 export type CallPipelineFn = (statements: Array<{ sql: string; args?: unknown[] }>) => Promise<Row[][]>;
 

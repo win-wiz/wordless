@@ -15,6 +15,7 @@ import {
   Infinity,
   Layers3,
   Menu,
+  Search,
   Share2,
   Sparkles,
   X,
@@ -32,7 +33,7 @@ import { GAME_NAVIGATION_ITEMS, getGameByPathname, getGameHref, isGameActive } f
 import type { GameNavigationItem, HeaderGameMode } from "@/lib/game-navigation";
 import { cn } from "@/lib/utils";
 
-const MODE_PARAM_VALUES = new Set(["classic", "unlimited"]);
+const MODE_PARAM_VALUES = new Set(["classic", "practice", "unlimited"]);
 
 const MOBILE_SIDEBAR_SECTIONS = [
   {
@@ -63,6 +64,8 @@ function renderGameIcon(icon: GameNavigationItem["icon"]) {
       return <Layers3 className="h-4 w-4" />;
     case "strands":
       return <Grid3x3 className="h-4 w-4" />;
+    case "search":
+      return <Search className="h-4 w-4" />;
     case "memory":
       return <Brain className="h-4 w-4" />;
     default:
@@ -82,6 +85,13 @@ export default function Header() {
   const showsStatsEntry = isHomePage || pathname === "/stats";
   const activeMode: HeaderGameMode =
     MODE_PARAM_VALUES.has(searchParams.get('mode') ?? "") ? 'unlimited' : 'daily';
+
+  // 侧边栏每次打开时把模式开关同步到当前页面模式，避免从 unlimited 误链回 daily
+  useEffect(() => {
+    if (mobileNavOpen) {
+      setSidebarMode(activeMode);
+    }
+  }, [mobileNavOpen, activeMode]);
   const showsWaffleStatsEntry = isWafflePage && activeMode === "daily";
   const isWaffleStatsPanelOpen = searchParams.get("panel") === "stats";
   const isStrandsPage = pathname === '/strands-game';
@@ -173,14 +183,14 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-30 w-full border-b border-violet-100/80 bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex max-w-screen-lg flex-col gap-3 px-4 py-3">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 md:gap-3">
+        <div className="flex items-center justify-between gap-2 md:gap-4">
+          <div className="flex items-center gap-2 md:gap-3">
             <Dialog open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
               <DialogPrimitive.Trigger asChild>
                 <button
                   type="button"
                   aria-label="Open navigation menu"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-transparent text-zinc-500 transition-colors duration-200 hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-transparent text-zinc-500 transition-colors duration-200 hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
                 >
                   <Menu className="h-5 w-5" />
                 </button>
@@ -195,7 +205,7 @@ export default function Header() {
                 />
                 <DialogPrimitive.Content
                   className={cn(
-                    "fixed inset-y-0 left-0 lg:left-[calc((100vw-64rem)/2+1rem)] z-50 flex h-[100dvh] w-[min(92vw,26rem)] flex-col overflow-hidden border-r border-violet-100 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(250,245,255,0.96))] shadow-[28px_0_90px_rgba(24,24,27,0.22)] outline-none will-change-transform",
+                    "fixed inset-y-0 left-0 lg:left-[calc((100vw-64rem)/2+1rem)] z-50 flex h-[100dvh] w-[min(92vw,26rem)] flex-col overflow-hidden border-r border-violet-100 bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(250,245,255,0.96))] pb-[env(safe-area-inset-bottom)] shadow-[28px_0_90px_rgba(24,24,27,0.22)] outline-none will-change-transform",
                     "transition-[transform,opacity] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
                     "data-[state=open]:translate-x-0 data-[state=open]:opacity-100 data-[state=open]:scale-100",
                     "data-[state=closed]:-translate-x-[calc(100%+3rem+max(0px,(100vw-64rem)/2))] data-[state=closed]:opacity-0 data-[state=closed]:scale-[0.985]",
@@ -353,9 +363,9 @@ export default function Header() {
               </div>
             </Link>
           </div>
-          <div className="flex items-center justify-end gap-2 md:hidden">
+          <div className="flex items-center justify-end gap-1 md:hidden">
             {showsStatsEntry && (
-              <DailyStatsPanel triggerClassName="h-8 w-8" />
+              <DailyStatsPanel triggerClassName="h-11 w-11" />
             )}
 
             {showsWaffleStatsEntry ? (
@@ -364,7 +374,7 @@ export default function Header() {
                 onClick={handleOpenWaffleStats}
                 label="Stats"
                 icon={<BarChart3 className="h-[18px] w-[18px]" />}
-                className="h-8 w-8"
+                className="h-11 w-11"
               />
             ) : null}
 
@@ -373,7 +383,7 @@ export default function Header() {
                 onClick={handleOpenStrandsArchive}
                 label="Archive"
                 icon={<Archive className="h-[18px] w-[18px]" />}
-                className="h-8 w-8"
+                className="h-11 w-11"
               />
             ) : null}
 
@@ -383,7 +393,7 @@ export default function Header() {
                 onClick={handleOpenStrandsStats}
                 label="Stats"
                 icon={<BarChart3 className="h-[18px] w-[18px]" />}
-                className="h-8 w-8"
+                className="h-11 w-11"
               />
             ) : null}
 
@@ -393,7 +403,7 @@ export default function Header() {
               }}
               label="Share"
               icon={<Share2 className="h-[18px] w-[18px]" />}
-              className="h-8 w-8"
+              className="h-11 w-11"
             />
 
             {helpVisible ? (
@@ -401,7 +411,7 @@ export default function Header() {
                 onClick={scrollToHelp}
                 label="Help"
                 icon={<CircleHelp className="h-[18px] w-[18px]" />}
-                className="h-8 w-8"
+                className="h-11 w-11"
               />
             ) : null}
 

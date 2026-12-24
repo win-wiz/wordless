@@ -68,7 +68,7 @@ export default async function StrandsArticlePage({
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[#f5f0ea]">
+    <div className="flex min-h-dvh w-full flex-col bg-[#f5f0ea]">
       <article className="mx-auto w-full max-w-screen-lg px-4 py-10">
         <Link
           href={`/strands-game?date=${puzzleData.date}`}

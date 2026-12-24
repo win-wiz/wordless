@@ -23,7 +23,7 @@ export default async function StackGamePage() {
 
     if (!puzzle) {
       return (
-        <div className="min-h-screen bg-[#041c16]">
+        <div className="min-h-dvh bg-[#041c16]">
           <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
             <div className="rounded-[2rem] border border-[#174536] bg-[radial-gradient(circle_at_top,#0f4e3b_0%,#072e24_42%,#041f18_100%)] p-8 text-[#f6efcf] shadow-[0_32px_80px_rgba(0,0,0,0.32)]">
               <h1 className="text-3xl font-semibold tracking-tight">Stack</h1>
@@ -38,7 +38,7 @@ export default async function StackGamePage() {
     }
 
     return (
-      <div className="min-h-screen bg-[#041c16]">
+      <div className="min-h-dvh bg-[#041c16]">
         <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
           <DynamicStackClient puzzle={puzzle} />
         </div>

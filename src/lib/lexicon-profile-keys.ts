@@ -3,6 +3,7 @@ export const LEXICON_PROFILE_KEYS = {
   DAILY_GUESS: "daily-guess",
   UNLIMITED_ANSWER: "unlimited-answer",
   UNLIMITED_GUESS: "unlimited-guess",
+  WORD_SEARCH: "word-search",
 } as const;
 
 export type LexiconProfileKey =

@@ -35,7 +35,10 @@ export function GameGrid({
   poppingCells,
 }: GameGridProps) {
   return (
-    <div className={cn(`grid ${gridCol} mb-8 gap-2`, isLoadingWord && 'opacity-75')}>
+    <div
+      className={cn(`grid ${gridCol} mb-8 gap-2 mx-auto w-full`, isLoadingWord && 'opacity-75')}
+      style={{ maxWidth: `${columns * 56 + (columns - 1) * 8}px` }}
+    >
       {gridContent.map((content, index) => {
         const row = Math.floor(index / columns);
         const col = index % columns;
@@ -52,9 +55,9 @@ export function GameGrid({
           <div 
             key={index} 
             className={cn(`
-              w-14 h-14 
-              flex items-center justify-center 
-              text-2xl font-bold 
+              w-full aspect-square
+              flex items-center justify-center
+              text-[clamp(1rem,5vw,1.5rem)] font-bold 
               rounded-md 
               transition-all duration-200 ease-out
               ${content ? 'border-2' : 'border border-violet-200/50'}

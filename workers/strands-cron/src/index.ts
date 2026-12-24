@@ -8,7 +8,7 @@
 //      两类生成都受 GENERATE_TIME_BUDGET_MS 预算守卫（按整次运行累计耗时计算）。
 //   未配置 LLM 时退化为"只分配不生成"，库存不足通过 ALERT_WEBHOOK_URL 告警。
 
-import { createTursoDb } from "./db";
+import { createTursoDb, type Row } from "./db";
 import { generateStrandsPuzzle, insertStrandsPuzzle } from "./generator";
 import type { GeneratedPuzzle, StrandsDb } from "./generator";
 import type { LlmConfig } from "./llm";
@@ -40,17 +40,15 @@ interface PipelineResult {
   affected_row_count?: number;
 }
 
-type Row = Record<string, string | number | null>;
-
 const DEFAULT_LOOKAHEAD_DAYS = 3;
 const DEFAULT_INVENTORY_ALERT_THRESHOLD = 4;
 const DEFAULT_GENERATE_MAX_PER_RUN = 2;
 const DEFAULT_GENERATE_TIME_BUDGET_MS = 720_000; // 12 分钟
 
 /** 解析整数 env：非法或小于 min 时回退 fallback。min 默认 1（正整数）；传 0 允许零值。 */
-function parsePositiveIntEnv(raw: string | undefined, fallback: number, min = 1): number {
+function parseIntEnv(raw: string | undefined, fallback: number, min = 1): number {
   const parsed = Number.parseInt(raw ?? "", 10);
-  return Number.isInteger(parsed) && parsed >= min ? parsed : fallback;
+  return parsed >= min ? parsed : fallback;
 }
 
 function encodeValue(value: unknown): PipelineValue {
@@ -163,7 +161,7 @@ function getLlmConfig(env: Env): LlmConfig | null {
     return null;
   }
 
-  const dimension = parsePositiveIntEnv(env.STRANDS_EMBEDDING_DIMENSION, 0);
+  const dimension = parseIntEnv(env.STRANDS_EMBEDDING_DIMENSION, 0);
 
   return {
     baseUrl: STRANDS_LLM_BASE_URL,
@@ -240,10 +238,10 @@ async function runAssignment(env: Env): Promise<{
   llm: "configured" | "llm_not_configured";
 }> {
   const runStartedAt = Date.now();
-  const lookaheadDays = parsePositiveIntEnv(env.LOOKAHEAD_DAYS, DEFAULT_LOOKAHEAD_DAYS, 0);
-  const alertThreshold = parsePositiveIntEnv(env.INVENTORY_ALERT_THRESHOLD, DEFAULT_INVENTORY_ALERT_THRESHOLD, 0);
-  const maxPerRun = parsePositiveIntEnv(env.GENERATE_MAX_PER_RUN, DEFAULT_GENERATE_MAX_PER_RUN);
-  const timeBudgetMs = parsePositiveIntEnv(env.GENERATE_TIME_BUDGET_MS, DEFAULT_GENERATE_TIME_BUDGET_MS);
+  const lookaheadDays = parseIntEnv(env.LOOKAHEAD_DAYS, DEFAULT_LOOKAHEAD_DAYS, 0);
+  const alertThreshold = parseIntEnv(env.INVENTORY_ALERT_THRESHOLD, DEFAULT_INVENTORY_ALERT_THRESHOLD, 0);
+  const maxPerRun = parseIntEnv(env.GENERATE_MAX_PER_RUN, DEFAULT_GENERATE_MAX_PER_RUN);
+  const timeBudgetMs = parseIntEnv(env.GENERATE_TIME_BUDGET_MS, DEFAULT_GENERATE_TIME_BUDGET_MS);
   const llm = getLlmConfig(env);
   const db = llm ? createTursoDb((statements) => callPipeline(env, statements)) : null;
   const actions: DateAction[] = [];

@@ -314,7 +314,7 @@ export default function Games({
       <div className="relative z-0">
         <div className="container mx-auto flex min-h-[600px] max-w-screen-md flex-col">
           <div className="flex flex-1 flex-col items-center py-8">
-            <div className="flex min-h-[600px] flex-col items-center">
+            <div className="flex min-h-[600px] w-full flex-col items-center">
               {game.gridContent.length > 0 ? (
                 <>
                   <GameToolbar
@@ -333,7 +333,7 @@ export default function Games({
                     showKeyboard={game.showKeyboard}
                       totalTime={game.totalTime}
                   />
-                  <div className="relative flex flex-col items-center">
+                  <div className="relative flex w-full flex-col items-center">
                     {showDailyCompletedPanel ? (
                       <div className="flex min-h-[28rem] w-full max-w-[640px] items-center justify-center py-4">
                         <DailyCompletedStatePanel
@@ -347,7 +347,7 @@ export default function Games({
                       </div>
                     ) : (
                       <>
-                        <div className={game.isProcessingEnter ? "opacity-70 transition-opacity" : "transition-opacity"}>
+                        <div className={game.isProcessingEnter ? "w-full opacity-70 transition-opacity" : "w-full transition-opacity"}>
                           <GameGrid
                             gridContent={game.gridContent}
                             columns={game.columns}
@@ -374,7 +374,7 @@ export default function Games({
                           </div>
                         )}
                         {game.showKeyboard && (
-                          <div className="mt-auto">
+                          <div className="mt-auto w-full">
                             <KeyBoard
                               onKeyPress={game.handleKeyPress}
                               onDelete={game.handleDelete}

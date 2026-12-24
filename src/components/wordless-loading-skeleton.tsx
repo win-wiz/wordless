@@ -49,14 +49,17 @@ export function WordlessLoadingSkeleton({
 
       <div className="relative flex flex-col items-center">
         <div
-          className="mb-8 grid gap-2"
-          style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+          className="mb-8 grid w-full gap-2"
+          style={{
+            gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+            maxWidth: `${columns * 56 + (columns - 1) * 8}px`,
+          }}
         >
           {Array.from({ length: WORDLESS_ROWS * columns }, (_, index) => (
             <div
               key={index}
               className={cn(
-                "flex h-14 w-14 animate-pulse items-center justify-center rounded-md border border-violet-200/50 bg-white",
+                "flex aspect-square w-full animate-pulse items-center justify-center rounded-md border border-violet-200/50 bg-white",
                 index % columns === 0 && "shadow-[0_0_0_1px_rgba(139,92,246,0.04)]",
               )}
             />
@@ -64,21 +67,21 @@ export function WordlessLoadingSkeleton({
         </div>
 
         {showKeyboard ? (
-          <div className="mt-5 flex w-full max-w-[560px] flex-col justify-center space-y-2">
+          <div className="mx-auto mt-5 flex w-full max-w-[500px] flex-col justify-center space-y-2">
             <div className="mx-auto h-5 w-36 animate-pulse rounded-full bg-violet-100/80" />
             {[10, 9, 7].map((count, rowIndex) => (
-              <div key={rowIndex} className="flex justify-center gap-1 md:gap-2">
+              <div key={rowIndex} className="flex w-full justify-center gap-1 md:gap-2">
                 {rowIndex === 2 ? (
-                  <div className="h-8 w-14 animate-pulse rounded-md border border-violet-100 bg-violet-100/60 md:h-14 md:w-20" />
+                  <div className="h-11 flex-[1.5] animate-pulse rounded-md border border-violet-100 bg-violet-100/60 md:h-14 md:w-20 md:flex-none" />
                 ) : null}
                 {Array.from({ length: count }, (_, keyIndex) => (
                   <div
                     key={keyIndex}
-                    className="h-8 w-8 animate-pulse rounded-md border border-violet-100 bg-white md:h-14 md:w-14"
+                    className="h-11 flex-1 animate-pulse rounded-md border border-violet-100 bg-white md:h-14 md:w-14 md:flex-none"
                   />
                 ))}
                 {rowIndex === 2 ? (
-                  <div className="h-8 w-14 animate-pulse rounded-md border border-violet-100 bg-violet-200/70 md:h-14 md:w-20" />
+                  <div className="h-11 flex-[1.5] animate-pulse rounded-md border border-violet-100 bg-violet-200/70 md:h-14 md:w-20 md:flex-none" />
                 ) : null}
               </div>
             ))}

@@ -64,7 +64,7 @@ const HelpCenter: React.FC<HelpCenterProps> = ({ className = '' }) => {
   const handleScrollToTop = useCallback(() => scrollToTop(), []);
 
   return (
-    <main className={`min-h-screen w-full bg-white ${className}`}>
+    <main className={`min-h-dvh w-full bg-white ${className}`}>
       {/* SEO-Optimized Header */}
       <header className='py-16 px-4 sm:px-6'>
         <div className='max-w-[1400px] mx-auto text-center'>
