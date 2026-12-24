@@ -70,7 +70,6 @@ export const GAME_NAVIGATION_ITEMS: readonly GameNavigationItem[] = [
     href: "/strands-game",
     source: "local",
     icon: "strands",
-    isNew: true,
     modeSupport: "toggle",
     includeInMobileSidebar: true,
     includeInMoreGames: true,
