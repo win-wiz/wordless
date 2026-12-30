@@ -143,6 +143,7 @@ export async function runReplenishment(env: Env, overrides: { maxGenerate?: numb
       apiKey,
       model: env.LETTER_LINK_GENERATOR_MODEL || "deepseek-ai/DeepSeek-V4-Flash",
       family: env.LETTER_LINK_GENERATOR_FAMILY || "deepseek",
+      temperature: 0.9,
     },
     reviewerB: {
       baseUrl,
@@ -179,6 +180,7 @@ export async function runReplenishment(env: Env, overrides: { maxGenerate?: numb
     models: apiKey ? models : null,
     config,
     alerter: (message) => sendAlert(env, message),
+    logger: (line) => console.log(`[LetterLink Cron] ${line}`),
   });
 }
 

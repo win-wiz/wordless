@@ -86,6 +86,7 @@ try {
       attemptsPerSlot,
     },
     alerter,
+    logger: (line) => console.log(`[replenish] ${line}`),
   });
 
   console.log(JSON.stringify({

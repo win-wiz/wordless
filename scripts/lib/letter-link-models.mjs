@@ -17,8 +17,10 @@ function buildEndpoint(env, prefix, defaults, sharedBaseUrl, sharedKey) {
 export function buildModelsFromEnv(env = process.env) {
   const sharedBaseUrl = env.LETTER_LINK_LLM_BASE_URL || env.STRANDS_LLM_BASE_URL || SILICONFLOW_DEFAULTS.baseUrl;
   const sharedKey = env.LETTER_LINK_API_KEY || env.STRANDS_LLM_API_KEY || "";
+  const generatorTemperature = Number(env.LETTER_LINK_GENERATOR_TEMPERATURE ?? "0.9");
+  const generator = buildEndpoint(env, "LETTER_LINK_GENERATOR", SILICONFLOW_DEFAULTS.generator, sharedBaseUrl, sharedKey);
   return {
-    generator: buildEndpoint(env, "LETTER_LINK_GENERATOR", SILICONFLOW_DEFAULTS.generator, sharedBaseUrl, sharedKey),
+    generator: { ...generator, temperature: Number.isFinite(generatorTemperature) ? generatorTemperature : 0.9 },
     reviewerB: buildEndpoint(env, "LETTER_LINK_REVIEWER_B", SILICONFLOW_DEFAULTS.reviewerB, sharedBaseUrl, sharedKey),
     reviewerC: buildEndpoint(env, "LETTER_LINK_REVIEWER_C", SILICONFLOW_DEFAULTS.reviewerC, sharedBaseUrl, sharedKey),
   };

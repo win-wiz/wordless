@@ -18,6 +18,7 @@ export type ModelEndpointConfig = {
   apiKey: string;
   model: string;
   family: string;
+  temperature?: number;
 };
 
 export type ChatOptions = { maxTokens?: number; timeoutMs?: number };
@@ -65,7 +66,7 @@ export function createOpenAIChatCaller(defaults: { timeoutMs?: number } = {}): C
         { role: "system", content: system },
         { role: "user", content: user },
       ],
-      temperature: 0.2,
+      temperature: config.temperature ?? 0.2,
       response_format: { type: "json_object" },
     };
     if (options?.maxTokens) payload.max_tokens = options.maxTokens;
@@ -140,6 +141,16 @@ export const PARENT_CATEGORIES: Array<{ id: string; label: string }> = [
   { id: "forest", label: "Forest & Plants" },
 ];
 
+export const CREATIVE_SPARK_ANCHORS = [
+  "ocean", "bakery", "garden", "bicycle", "cinema", "market", "mountain", "telescope",
+  "suitcase", "violin", "coffee", "harbor", "lantern", "forest", "desert", "volcano",
+  "orchard", "lighthouse", "library", "museum", "picnic", "rocket", "submarine", "castle",
+  "compass", "mirror", "candle", "bridge", "village", "waterfall", "meadow", "cabin",
+  "notebook", "umbrella", "backpack", "painter", "bakery cart", "station", "harvest", "coral",
+  "clock", "maple", "pebble", "thunder", "breeze", "campfire", "festival", "market stall",
+  "window", "button", "ribbon", "pocket", "ladder", "barrel", "basket", "kettle",
+];
+
 export function slugifyTheme(value: string): string {
   return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
@@ -151,6 +162,7 @@ export function buildGeneratorPrompt(input: {
   fixedThemeLabel?: string;
   avoidThemeLabels?: string[];
   avoidWords?: string[];
+  creativeSpark?: string[];
 }) {
   const commonWordRules = [
     "3 to 8 uppercase English letters (A-Z only)",
@@ -195,6 +207,8 @@ export function buildGeneratorPrompt(input: {
     mode: "practice",
     difficulty: input.difficulty,
     wordRules: [...commonWordRules, "Vary word lengths from 3 to 8 letters, and make sure the words share many common letters with each other so they can cross in a crossword grid (words do NOT need to share a topic theme)"],
+    internalCreativeAnchors: (input.creativeSpark ?? []),
+    creativeAnchorRule: "Use these hidden anchors only to diversify your word pool ideas. Do NOT include anchors or a theme in output; candidates remain general unthemed words and must not all come from the same topic.",
     avoidRepeatingTheseTargetWordsWhenPossible: (input.avoidWords ?? []).slice(0, 80),
     output: {
       candidates: [{ text: "WORD", definition: "short meaning", themeRationale: "" }],
@@ -416,6 +430,7 @@ export async function generateValidatedPack(input: {
   contentVersion?: number;
   replacementReason?: string;
   seed?: string;
+  creativeSparkSeed?: string;
   maxLayoutSamples?: number;
 }): Promise<GeneratedLevelResult> {
   const { models, chat, dictionary, mode, difficulty } = input;
@@ -427,6 +442,20 @@ export async function generateValidatedPack(input: {
   const whitelist = new Set(dictionary.words);
 
   const generatorSystem = "You propose candidates only. You never approve or publish puzzle content. Return compact valid JSON.";
+  const sparkSeedText = input.creativeSparkSeed ?? `${input.id}:${input.seed ?? ""}`;
+  const sparkIndices = new Set<number>();
+  const sparkValues: string[] = [];
+  for (let s = 0; sparkValues.length < 4 && s < 40; s += 1) {
+    let h = 2166136261;
+    const str = `${sparkSeedText}:${s}`;
+    for (const ch of str) h = Math.imul(h ^ (ch.codePointAt(0) ?? 0), 16777619) >>> 0;
+    const idx = h % CREATIVE_SPARK_ANCHORS.length;
+    if (!sparkIndices.has(idx)) {
+      sparkIndices.add(idx);
+      sparkValues.push(CREATIVE_SPARK_ANCHORS[idx]!);
+    }
+  }
+
   const userPrompt = buildGeneratorPrompt({
     mode,
     difficulty,
@@ -434,6 +463,7 @@ export async function generateValidatedPack(input: {
     fixedThemeLabel: input.fixedThemeLabel,
     avoidThemeLabels: input.avoidThemeLabels,
     avoidWords: input.avoidWords,
+    creativeSpark: sparkValues,
   });
 
   const generated = await chat(
@@ -511,7 +541,7 @@ export async function generateValidatedPack(input: {
 
   let level: LetterLinkLevel | null = null;
   for (let size = limits.minWords; size <= Math.min(limits.maxWords, accepted.length) && !level; size += 1) {
-    const sampleCount = size === limits.minWords ? Math.max(input.maxLayoutSamples ?? 600, 600) : 300;
+    const sampleCount = size === limits.minWords ? Math.max(input.maxLayoutSamples ?? 400, 400) : 120;
     for (const subset of sampleCrossingSubsets(shuffledAccepted, size, sampleCount, random)) {
       const targetWords = subset.map((candidate) => candidate.text);
       if (input.existingSignatures?.has(targetSignature(mode, targetWords))) continue;

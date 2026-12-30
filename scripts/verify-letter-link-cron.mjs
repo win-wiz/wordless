@@ -242,7 +242,7 @@ test("CLI：apply + seed 幂等 + replenish --dry-run 零写入", async () => {
 
   const dry = runNode("scripts/replenish-letter-link-db.mjs", ["--dry-run"]);
   assert.equal(dry.status, 0, dry.stderr);
-  const summary = JSON.parse(dry.stdout.slice(dry.stdout.indexOf("{")));
+  const summary = JSON.parse(dry.stdout.slice(dry.stdout.lastIndexOf("\n{\n") + 1));
   assert.equal(summary.mode, "dry-run (no writes, no LLM)");
   assert.equal(summary.llmStatus, "not_configured");
 

@@ -222,7 +222,7 @@ export function layoutWords(targetWords: string[], options: { maxDimension?: num
 
   function search(remaining: string[]): boolean {
     visits += 1;
-    if (visits > 100000) return false;
+    if (visits > 20000) return false;
     if (maxDimension !== Infinity && cells.size > 0) {
       let minRow = Infinity;
       let maxRow = -Infinity;

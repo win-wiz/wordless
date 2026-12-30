@@ -246,6 +246,7 @@ export async function runLetterLinkReplenishment(input: {
   now?: Date;
   config?: Partial<ReplenishConfig>;
   alerter?: Alerter;
+  logger?: (line: string) => void;
 }): Promise<ReplenishSummary> {
   const startedAt = Date.now();
   const config: ReplenishConfig = { ...DEFAULT_REPLENISH_CONFIG, ...(input.config ?? {}) };
@@ -336,8 +337,10 @@ export async function runLetterLinkReplenishment(input: {
     return { latest, dailyPoolCount, practicePoolCounts };
   };
 
+  const log = input.logger ?? (() => undefined);
   const initialSchedule = await applySchedulePlan();
   const initialPools = computePoolCounts();
+  log(`initial pools: daily=${initialPools.dailyPoolCount} practice=${JSON.stringify(initialPools.practicePoolCounts)} schedule=${initialSchedule.coverageDays}/${config.scheduleHorizonDays}d (+${initialSchedule.scheduledInserted} new)`);
 
   const summaryGenerated: ReplenishSummary["generated"] = [];
   const failedAttempts: ReplenishSummary["failedAttempts"] = [];
@@ -459,6 +462,7 @@ export async function runLetterLinkReplenishment(input: {
           pool: slot.kind === "daily" ? `daily:${slot.difficulty}` : `practice:${slot.difficulty}`,
           error: lastSlotError || "duplicate level id",
         });
+        log(`slot ${slotIndex + 1} failed after attempts (${Math.round((Date.now() - startedAt) / 1000)}s elapsed): ${lastSlotError}`);
         if (fatalError) {
           await sendAlert(`Letter Links 自动补题遇到模型配置/鉴权错误，已停止本轮生成：${lastSlotError}`);
           break;
@@ -505,6 +509,7 @@ export async function runLetterLinkReplenishment(input: {
         theme: produced.level.theme?.label,
         acceptedCount: produced.stats.acceptedCount,
       });
+      log(`generated #${summaryGenerated.length} ${produced.level.id} (${produced.level.mode}/${produced.level.difficulty}${produced.level.theme ? ", " + produced.level.theme.label : ""}, accepted ${produced.stats.acceptedCount}/${produced.stats.whitelistCount}, total ${Math.round((Date.now() - startedAt) / 1000)}s)`);
     }
 
     if (fatalError) llmStatus = "fatal_error";
