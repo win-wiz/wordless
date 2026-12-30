@@ -257,10 +257,28 @@ export async function runLetterLinkReplenishment(input: {
     if (input.alerter) await input.alerter(message).catch(() => undefined);
   };
 
-  await ensureLetterLinkTables(input.exec);
+  const isTransientDbError = (error: unknown) =>
+    /connect\s*timeout|connecttimeout|fetch failed|ECONNRESET|ETIMEDOUT|EPIPE|socket hang up|HTTP 5\d\d|HTTP 429|timed out/i.test(
+      String((error as { message?: unknown })?.message ?? error ?? ""),
+    );
+
+  // 补题写操作均为幂等（INSERT OR IGNORE 或带旧 level_id 条件的 UPDATE），网络瞬断可安全重试
+  const exec: StatementExecutor = async (statements) => {
+    const delays = [2_000, 5_000];
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        return await input.exec(statements);
+      } catch (error) {
+        if (attempt >= delays.length || !isTransientDbError(error)) throw error;
+        await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
+      }
+    }
+  };
+
+  await ensureLetterLinkTables(exec);
 
   const loadExistingEntries = async (): Promise<ExistingEntry[]> => {
-    const result = await input.exec([{
+    const result = await exec([{
       sql: `SELECT date, locale, level_id, content_version, pack_hash FROM letter_link_daily WHERE locale = ?`,
       args: [config.locale],
     }]);
@@ -294,7 +312,7 @@ export async function runLetterLinkReplenishment(input: {
     let inserted = 0;
     let repaired = 0;
     if (statements.length > 0) {
-      const results = await input.exec(statements);
+      const results = await exec(statements);
       results.forEach((result, index) => {
         if (index < plan.planned.length) inserted += result.affectedRowCount > 0 ? 1 : 0;
         else repaired += result.affectedRowCount > 0 ? 1 : 0;
@@ -448,7 +466,7 @@ export async function runLetterLinkReplenishment(input: {
         continue;
       }
 
-      const insertResult = await input.exec([{
+      const insertResult = await exec([{
         sql: `INSERT OR IGNORE INTO letter_link_levels
               (id, content_version, mode, difficulty, status, theme_id, parent_theme_id, target_signature, pack_hash, level_json, audit_json, created_at)
               VALUES (?, ?, ?, ?, 'published', ?, ?, ?, ?, ?, ?, ?)`,
