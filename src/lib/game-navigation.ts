@@ -4,6 +4,7 @@ export type GameNavigationSource = "local" | "embedded";
 
 export type GameNavigationIcon =
   | "sparkles"
+  | "link"
   | "waffle"
   | "kitchen"
   | "stack"
@@ -34,6 +35,19 @@ export const GAME_NAVIGATION_ITEMS: readonly GameNavigationItem[] = [
     href: "/",
     source: "local",
     icon: "sparkles",
+    modeSupport: "toggle",
+    includeInMobileSidebar: true,
+    includeInMoreGames: true,
+  },
+  {
+    id: "letter-links",
+    title: "Letter Links",
+    shortTitle: "Letter Links",
+    tagline: "Connect letters to complete a crossword",
+    href: "/letter-link-game",
+    source: "local",
+    icon: "link",
+    isNew: true,
     modeSupport: "toggle",
     includeInMobileSidebar: true,
     includeInMoreGames: true,

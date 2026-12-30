@@ -7,6 +7,12 @@ export default function sitemap() {
             priority: 1,
         },
         {
+            url: 'https://wordless.online/letter-link-game',
+            lastModified: new Date().toISOString(),
+            changeFrequency: 'daily',
+            priority: 1,
+        },
+        {
             url: 'https://wordless.online/waffle-game',
             lastModified: new Date().toISOString(),
             changeFrequency: 'daily',

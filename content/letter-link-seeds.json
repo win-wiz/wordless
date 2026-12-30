@@ -1,0 +1,1098 @@
+{
+  "version": 2,
+  "dictionaryVersion": "common-en-us-2026-02",
+  "rubricVersion": "common-word-v1",
+  "packs": [
+    {
+      "id": "daily-kitchen-basics",
+      "mode": "daily",
+      "difficulty": "easy",
+      "theme": {
+        "id": "kitchen-basics",
+        "parentId": "home",
+        "label": "In the kitchen",
+        "description": "Things you might use around the kitchen.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "PLATE",
+        "PAN",
+        "TEA",
+        "TRAY",
+        "POT"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "daily-weather-watch",
+      "mode": "daily",
+      "difficulty": "easy",
+      "theme": {
+        "id": "weather-watch",
+        "parentId": "nature",
+        "label": "Weather watch",
+        "description": "Words for what is happening outside.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "RAIN",
+        "WARM",
+        "WIND",
+        "MIST",
+        "STORM"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "daily-pet-pals",
+      "mode": "daily",
+      "difficulty": "easy",
+      "theme": {
+        "id": "pet-pals",
+        "parentId": "animals",
+        "label": "Pet pals",
+        "description": "A few familiar animal companions.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "DOG",
+        "PIG",
+        "PET",
+        "GOAT",
+        "CARE"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "daily-travel-day",
+      "mode": "daily",
+      "difficulty": "medium",
+      "theme": {
+        "id": "travel-day",
+        "parentId": "travel",
+        "label": "Travel day",
+        "description": "Little things for a journey.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "TRAIN",
+        "TRIP",
+        "MAP",
+        "PLANE",
+        "TICKET",
+        "CAMERA"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "daily-ball-games",
+      "mode": "daily",
+      "difficulty": "easy",
+      "theme": {
+        "id": "ball-games",
+        "parentId": "sports",
+        "label": "Ball games",
+        "description": "A playful trip to the playing field.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "BALL",
+        "GOAL",
+        "BAT",
+        "SHOT",
+        "HOOP"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "daily-garden-grows",
+      "mode": "daily",
+      "difficulty": "medium",
+      "theme": {
+        "id": "garden-grows",
+        "parentId": "nature",
+        "label": "In the garden",
+        "description": "Leaves and flowers in full bloom.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "FLOWER",
+        "LEAF",
+        "ROSE",
+        "ROOT",
+        "SOIL",
+        "PETAL"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "daily-breakfast-table",
+      "mode": "daily",
+      "difficulty": "medium",
+      "theme": {
+        "id": "breakfast-table",
+        "parentId": "home",
+        "label": "Breakfast table",
+        "description": "A cozy start to the morning.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "BUTTER",
+        "BREAD",
+        "EGG",
+        "ORANGE",
+        "OATS",
+        "TOAST"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "daily-by-the-sea",
+      "mode": "daily",
+      "difficulty": "medium",
+      "theme": {
+        "id": "by-the-sea",
+        "parentId": "nature",
+        "label": "By the sea",
+        "description": "Waves, shells, and ocean life.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "SHELL",
+        "WHALE",
+        "SEAL",
+        "WAVE",
+        "SHARK",
+        "CORAL",
+        "COAST",
+        "BOAT"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "practice-care-race",
+      "mode": "practice",
+      "difficulty": "easy",
+      "targetWords": [
+        "CARE",
+        "RACE",
+        "CAR",
+        "EAR",
+        "PERSONAL"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "practice-time-item",
+      "mode": "practice",
+      "difficulty": "easy",
+      "targetWords": [
+        "ITEM",
+        "TIME",
+        "MET",
+        "TIE",
+        "CATCH"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "practice-star-rats",
+      "mode": "practice",
+      "difficulty": "easy",
+      "targetWords": [
+        "RATS",
+        "STAR",
+        "ART",
+        "SAT",
+        "HAZARD"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "practice-house-shoe",
+      "mode": "practice",
+      "difficulty": "medium",
+      "targetWords": [
+        "HOUSE",
+        "HOSE",
+        "SHOE",
+        "USE",
+        "NEED",
+        "ATTEND",
+        "STAND",
+        "EXTEND"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "practice-plant-tap",
+      "mode": "practice",
+      "difficulty": "medium",
+      "targetWords": [
+        "PLANT",
+        "PLAN",
+        "ANT",
+        "TAP",
+        "HEALTH",
+        "LEATHER",
+        "MATTER"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "practice-heart-earth",
+      "mode": "practice",
+      "difficulty": "medium",
+      "targetWords": [
+        "EARTH",
+        "HEART",
+        "HEAR",
+        "RATE",
+        "TEACH",
+        "LEATHER",
+        "WEATHER",
+        "RETURN"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "practice-listen-silent",
+      "mode": "practice",
+      "difficulty": "hard",
+      "targetWords": [
+        "LISTEN",
+        "SILENT",
+        "LIE",
+        "TIN",
+        "PERSONAL",
+        "OPERA",
+        "PERSON"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "practice-garden-range",
+      "mode": "practice",
+      "difficulty": "hard",
+      "targetWords": [
+        "GARDEN",
+        "RANGE",
+        "DEAR",
+        "NEAR",
+        "LANTERN",
+        "ELEGANT",
+        "PARTNER"
+      ],
+      "contentVersion": 2,
+      "replacementReason": "Expanded target count, difficulty curve, and shared-wallet hint economy"
+    },
+    {
+      "id": "daily-tea-time",
+      "mode": "daily",
+      "difficulty": "easy",
+      "theme": {
+        "id": "tea-time",
+        "parentId": "food",
+        "label": "Tea and snacks",
+        "description": "Warm drinks and little treats.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "POT",
+        "SIP",
+        "PLATE",
+        "EAT",
+        "SPOON"
+      ]
+    },
+    {
+      "id": "daily-farm-yard",
+      "mode": "daily",
+      "difficulty": "easy",
+      "theme": {
+        "id": "farm-yard",
+        "parentId": "animals",
+        "label": "On the farm",
+        "description": "Animals and places on a farm.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "HORSE",
+        "BARN",
+        "HORN",
+        "HERD",
+        "PEN",
+        "HEN"
+      ]
+    },
+    {
+      "id": "daily-beach-day",
+      "mode": "daily",
+      "difficulty": "easy",
+      "theme": {
+        "id": "beach-day",
+        "parentId": "travel",
+        "label": "A day at the beach",
+        "description": "Sand, sun, and water fun.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "COAST",
+        "SHORE",
+        "CAP",
+        "CRAB",
+        "BOAT"
+      ]
+    },
+    {
+      "id": "daily-colors-paint",
+      "mode": "daily",
+      "difficulty": "easy",
+      "theme": {
+        "id": "colors-paint",
+        "parentId": "arts",
+        "label": "Colors and paints",
+        "description": "Bright shades and painting tools.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "PAINT",
+        "MIX",
+        "PINK",
+        "ART",
+        "TINT"
+      ]
+    },
+    {
+      "id": "daily-house-rooms",
+      "mode": "daily",
+      "difficulty": "easy",
+      "theme": {
+        "id": "house-rooms",
+        "parentId": "home",
+        "label": "Around the house",
+        "description": "Rooms and things at home.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "FLOOR",
+        "SOFA",
+        "DOOR",
+        "ROOF",
+        "ROOM"
+      ]
+    },
+    {
+      "id": "daily-clothes-shop",
+      "mode": "daily",
+      "difficulty": "easy",
+      "theme": {
+        "id": "clothes-shop",
+        "parentId": "clothes",
+        "label": "Clothes we wear",
+        "description": "Everyday things to wear.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "JEANS",
+        "SHIRT",
+        "SHOE",
+        "TIE",
+        "HAT"
+      ]
+    },
+    {
+      "id": "daily-bakery-treats",
+      "mode": "daily",
+      "difficulty": "easy",
+      "theme": {
+        "id": "bakery-treats",
+        "parentId": "food",
+        "label": "Fresh from the bakery",
+        "description": "Baked goods and dough.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "FLOUR",
+        "BRAN",
+        "BUN",
+        "LOAF",
+        "ROLL"
+      ]
+    },
+    {
+      "id": "daily-morning-routine",
+      "mode": "daily",
+      "difficulty": "easy",
+      "theme": {
+        "id": "morning-routine",
+        "parentId": "daily-life",
+        "label": "Morning routine",
+        "description": "Waking up and getting ready.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "CLEAN",
+        "TOWEL",
+        "CLOCK",
+        "TEA",
+        "WAKE"
+      ]
+    },
+    {
+      "id": "daily-forest-trail",
+      "mode": "daily",
+      "difficulty": "medium",
+      "theme": {
+        "id": "forest-trail",
+        "parentId": "nature",
+        "label": "Walking in the forest",
+        "description": "Trees, trails, and woodland life.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "FOREST",
+        "PINE",
+        "FERN",
+        "ANT",
+        "STREAM",
+        "TRAIL"
+      ]
+    },
+    {
+      "id": "daily-sports-court",
+      "mode": "daily",
+      "difficulty": "medium",
+      "theme": {
+        "id": "court-games",
+        "parentId": "sports",
+        "label": "Games on the court",
+        "description": "Action on courts and fields.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "RACKET",
+        "GAME",
+        "SCORE",
+        "TEAM",
+        "COACH",
+        "MATCH"
+      ]
+    },
+    {
+      "id": "daily-river-lake",
+      "mode": "daily",
+      "difficulty": "medium",
+      "theme": {
+        "id": "river-lake",
+        "parentId": "nature",
+        "label": "Rivers and lakes",
+        "description": "Fresh water, banks, and boats.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "CANOE",
+        "WATER",
+        "LAKE",
+        "STONE",
+        "COVE",
+        "REED",
+        "WAVE"
+      ]
+    },
+    {
+      "id": "daily-music-class",
+      "mode": "daily",
+      "difficulty": "medium",
+      "theme": {
+        "id": "music-class",
+        "parentId": "music",
+        "label": "Music class",
+        "description": "Notes, songs, and instruments.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "MELODY",
+        "CHOIR",
+        "NOTE",
+        "TONE",
+        "CHORD",
+        "RHYTHM"
+      ]
+    },
+    {
+      "id": "daily-city-streets",
+      "mode": "daily",
+      "difficulty": "medium",
+      "theme": {
+        "id": "city-streets",
+        "parentId": "travel",
+        "label": "City streets",
+        "description": "Busy streets and city sights.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "STREET",
+        "SHOP",
+        "TOWN",
+        "HOTEL",
+        "TOWER",
+        "POST",
+        "STOP"
+      ]
+    },
+    {
+      "id": "daily-dessert-shop",
+      "mode": "daily",
+      "difficulty": "medium",
+      "theme": {
+        "id": "dessert-shop",
+        "parentId": "food",
+        "label": "At the dessert shop",
+        "description": "Sweet treats and flavors.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "PASTRY",
+        "PIE",
+        "SUGAR",
+        "SWEET",
+        "CRUST",
+        "WAFER"
+      ]
+    },
+    {
+      "id": "daily-bird-watching",
+      "mode": "daily",
+      "difficulty": "medium",
+      "theme": {
+        "id": "bird-watching",
+        "parentId": "animals",
+        "label": "Bird watching",
+        "description": "Wings, nests, and birdsong.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "CRANE",
+        "GOOSE",
+        "PERCH",
+        "HERON",
+        "EGG",
+        "SONG"
+      ]
+    },
+    {
+      "id": "daily-camping-trip",
+      "mode": "daily",
+      "difficulty": "medium",
+      "theme": {
+        "id": "camping-trip",
+        "parentId": "travel",
+        "label": "Camping outdoors",
+        "description": "Tents, campfires, and nights outside.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "COMPASS",
+        "FLAME",
+        "PACK",
+        "LOGS",
+        "SMOKE",
+        "CAMP",
+        "ROPE"
+      ]
+    },
+    {
+      "id": "daily-space-explorer",
+      "mode": "daily",
+      "difficulty": "hard",
+      "theme": {
+        "id": "space-explorer",
+        "parentId": "science",
+        "label": "Space and planets",
+        "description": "Planets, stars, and orbits.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "ASTEROID",
+        "PLANET",
+        "SOLAR",
+        "SPACE",
+        "CRATER",
+        "ROCKET",
+        "ORBIT",
+        "STAR"
+      ]
+    },
+    {
+      "id": "daily-human-body",
+      "mode": "daily",
+      "difficulty": "hard",
+      "theme": {
+        "id": "human-body",
+        "parentId": "science",
+        "label": "The human body",
+        "description": "Organs, bones, and muscles.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "ARTERY",
+        "KIDNEY",
+        "RIB",
+        "HEART",
+        "BRAIN",
+        "NERVE",
+        "ANKLE",
+        "KNEE"
+      ]
+    },
+    {
+      "id": "daily-orchestra-stage",
+      "mode": "daily",
+      "difficulty": "hard",
+      "theme": {
+        "id": "orchestra-stage",
+        "parentId": "music",
+        "label": "In the orchestra",
+        "description": "Instruments and players on stage.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "TROMBONE",
+        "CELLO",
+        "HARMONY",
+        "CONCERT",
+        "BATON",
+        "OBOE",
+        "TENOR"
+      ]
+    },
+    {
+      "id": "daily-world-landforms",
+      "mode": "daily",
+      "difficulty": "hard",
+      "theme": {
+        "id": "world-landforms",
+        "parentId": "geography",
+        "label": "World landforms",
+        "description": "Mountains, valleys, and deserts.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "GLACIER",
+        "TUNDRA",
+        "BASIN",
+        "ISLAND",
+        "OCEAN",
+        "RIDGE",
+        "TERRAIN"
+      ]
+    },
+    {
+      "id": "daily-science-lab",
+      "mode": "daily",
+      "difficulty": "hard",
+      "theme": {
+        "id": "science-lab",
+        "parentId": "science",
+        "label": "In the science lab",
+        "description": "Experiments and lab equipment.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "BEAKER",
+        "FLASK",
+        "MAGNET",
+        "LENS",
+        "BURNER",
+        "TUBE",
+        "BASE"
+      ]
+    },
+    {
+      "id": "daily-tools-workshop",
+      "mode": "daily",
+      "difficulty": "hard",
+      "theme": {
+        "id": "tools-workshop",
+        "parentId": "home",
+        "label": "Tools and workshop",
+        "description": "Hand tools and repairs.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "SPANNER",
+        "CHISEL",
+        "SAW",
+        "PLIERS",
+        "ANVIL",
+        "HANDLE",
+        "NAIL",
+        "SCREW"
+      ]
+    },
+    {
+      "id": "daily-art-studio",
+      "mode": "daily",
+      "difficulty": "hard",
+      "theme": {
+        "id": "art-studio",
+        "parentId": "arts",
+        "label": "In the art studio",
+        "description": "Painting, drawing, and sculpture.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "ACRYLIC",
+        "PALETTE",
+        "PAINT",
+        "CLAY",
+        "SCULPT",
+        "PENCIL",
+        "EASEL"
+      ]
+    },
+    {
+      "id": "daily-digital-world",
+      "mode": "daily",
+      "difficulty": "hard",
+      "theme": {
+        "id": "digital-world",
+        "parentId": "technology",
+        "label": "Digital and tech",
+        "description": "Computers, code, and gadgets.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "KEYBOARD",
+        "CLICK",
+        "MODEM",
+        "CABLE",
+        "CODE",
+        "FOLDER",
+        "FILE"
+      ]
+    },
+    {
+      "id": "daily-ocean-deep",
+      "mode": "daily",
+      "difficulty": "hard",
+      "theme": {
+        "id": "ocean-deep",
+        "parentId": "nature",
+        "label": "Deep ocean life",
+        "description": "Creatures and reefs beneath the waves.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "PLANKTON",
+        "DEEP",
+        "KELP",
+        "FIN",
+        "WHALE",
+        "TIDE",
+        "DOLPHIN"
+      ]
+    },
+    {
+      "id": "daily-architecture",
+      "mode": "daily",
+      "difficulty": "hard",
+      "theme": {
+        "id": "architecture",
+        "parentId": "geography",
+        "label": "Architecture",
+        "description": "Buildings, arches, and towers.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "ATRIUM",
+        "CASTLE",
+        "PALACE",
+        "MARBLE",
+        "PILLAR",
+        "SPIRE",
+        "TEMPLE"
+      ]
+    },
+    {
+      "id": "daily-weather-climate",
+      "mode": "daily",
+      "difficulty": "hard",
+      "theme": {
+        "id": "weather-climate",
+        "parentId": "nature",
+        "label": "Weather and climate",
+        "description": "Storms, wind, and sky.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "CLIMATE",
+        "THUNDER",
+        "HAIL",
+        "CLOUD",
+        "GALE",
+        "HUMID",
+        "TORNADO"
+      ]
+    },
+    {
+      "id": "daily-myths-legends",
+      "mode": "daily",
+      "difficulty": "hard",
+      "theme": {
+        "id": "myths-legends",
+        "parentId": "culture",
+        "label": "Myths and legends",
+        "description": "Legendary creatures and heroes.",
+        "kind": "evergreen"
+      },
+      "targetWords": [
+        "DRAGON",
+        "HERO",
+        "GOD",
+        "KRAKEN",
+        "ORACLE",
+        "LEGEND",
+        "HYDRA"
+      ]
+    },
+    {
+      "id": "practice-have-ahead",
+      "mode": "practice",
+      "difficulty": "easy",
+      "targetWords": [
+        "HAVE",
+        "AHEAD",
+        "READ",
+        "HEAR",
+        "DREAM",
+        "GRADE"
+      ]
+    },
+    {
+      "id": "practice-insist-unit",
+      "mode": "practice",
+      "difficulty": "easy",
+      "targetWords": [
+        "INSIST",
+        "UNIT",
+        "HUNT",
+        "FINISH",
+        "FISH",
+        "SHUT"
+      ]
+    },
+    {
+      "id": "practice-lunch-luck",
+      "mode": "practice",
+      "difficulty": "easy",
+      "targetWords": [
+        "LUNCH",
+        "LUCK",
+        "UNCLE",
+        "PUNCH",
+        "NECK",
+        "CHECK"
+      ]
+    },
+    {
+      "id": "practice-poor-copper",
+      "mode": "practice",
+      "difficulty": "easy",
+      "targetWords": [
+        "POOR",
+        "COPPER",
+        "POWER",
+        "CROW",
+        "REPORT"
+      ]
+    },
+    {
+      "id": "practice-rule-cruel",
+      "mode": "practice",
+      "difficulty": "easy",
+      "targetWords": [
+        "RULE",
+        "CRUEL",
+        "CELL",
+        "CIRCLE",
+        "JUICE"
+      ]
+    },
+    {
+      "id": "practice-future-fortune",
+      "mode": "practice",
+      "difficulty": "medium",
+      "targetWords": [
+        "FUTURE",
+        "FORTUNE",
+        "EFFORT",
+        "ROUTE",
+        "ENTER",
+        "TUNE"
+      ]
+    },
+    {
+      "id": "practice-emotion-sometime",
+      "mode": "practice",
+      "difficulty": "medium",
+      "targetWords": [
+        "EMOTION",
+        "SOMETIME",
+        "MOMENT",
+        "NOISE",
+        "MOTION",
+        "SECTION"
+      ]
+    },
+    {
+      "id": "practice-build-blind",
+      "mode": "practice",
+      "difficulty": "medium",
+      "targetWords": [
+        "BUILD",
+        "BLIND",
+        "LIQUID",
+        "BLEND",
+        "BUNDLE",
+        "BUSINESS"
+      ]
+    },
+    {
+      "id": "practice-lend-lead",
+      "mode": "practice",
+      "difficulty": "medium",
+      "targetWords": [
+        "LEND",
+        "LEAD",
+        "CANDLE",
+        "NEEDLE",
+        "DANCE",
+        "CALENDAR",
+        "LEARN"
+      ]
+    },
+    {
+      "id": "practice-many-mad",
+      "mode": "practice",
+      "difficulty": "medium",
+      "targetWords": [
+        "MANY",
+        "MAD",
+        "CANDY",
+        "MIND",
+        "ORDINARY",
+        "RADIO",
+        "COMPANY"
+      ]
+    },
+    {
+      "id": "practice-lose-loose",
+      "mode": "practice",
+      "difficulty": "hard",
+      "targetWords": [
+        "LOSE",
+        "LOOSE",
+        "LESSON",
+        "LESS",
+        "SENSE",
+        "NOBLE",
+        "LONELY",
+        "CLOSE",
+        "LICENSE"
+      ]
+    },
+    {
+      "id": "practice-choice-echo",
+      "mode": "practice",
+      "difficulty": "hard",
+      "targetWords": [
+        "CHOICE",
+        "ECHO",
+        "CHOOSE",
+        "CHEESE",
+        "SHOCK",
+        "CHICKEN",
+        "SCIENCE"
+      ]
+    },
+    {
+      "id": "practice-role-evolve",
+      "mode": "practice",
+      "difficulty": "hard",
+      "targetWords": [
+        "ROLE",
+        "EVOLVE",
+        "LOVE",
+        "SOLVE",
+        "SILVER",
+        "VERSION",
+        "SENIOR",
+        "OVERALL"
+      ]
+    },
+    {
+      "id": "practice-regret-great",
+      "mode": "practice",
+      "difficulty": "hard",
+      "targetWords": [
+        "REGRET",
+        "GREAT",
+        "EAGER",
+        "TARGET",
+        "STAGE",
+        "STRANGE",
+        "GRANT",
+        "START",
+        "PATTERN"
+      ]
+    },
+    {
+      "id": "practice-bond-beyond",
+      "mode": "practice",
+      "difficulty": "hard",
+      "targetWords": [
+        "BOND",
+        "BEYOND",
+        "DONKEY",
+        "MONKEY",
+        "BEDROOM",
+        "BORDER",
+        "MEMORY",
+        "MONEY"
+      ]
+    },
+    {
+      "id": "practice-wish-wise",
+      "mode": "practice",
+      "difficulty": "hard",
+      "targetWords": [
+        "WISH",
+        "WISE",
+        "SHIP",
+        "WHILE",
+        "SIMPLE",
+        "MILE",
+        "SMILE",
+        "POLISH",
+        "PROMISE"
+      ]
+    }
+  ]
+}

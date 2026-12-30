@@ -14,6 +14,7 @@ import {
   Grid3x3,
   Infinity,
   Layers3,
+  Link2,
   Menu,
   Search,
   Share2,
@@ -56,6 +57,8 @@ function renderGameIcon(icon: GameNavigationItem["icon"]) {
   switch (icon) {
     case "sparkles":
       return <Sparkles className="h-4 w-4" />;
+    case "link":
+      return <Link2 className="h-4 w-4" />;
     case "waffle":
       return <Gamepad2 className="h-4 w-4" />;
     case "kitchen":

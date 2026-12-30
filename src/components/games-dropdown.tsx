@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Brain, ChefHat, ChevronDown, Gamepad2, Grid3x3, Layers3, Search, Sparkles } from "lucide-react";
+import { Brain, ChefHat, ChevronDown, Gamepad2, Grid3x3, Layers3, Link2, Search, Sparkles } from "lucide-react";
 
 import { GAME_NAVIGATION_ITEMS, getGameHref } from "@/lib/game-navigation";
 import type { GameNavigationItem, HeaderGameMode } from "@/lib/game-navigation";
@@ -11,6 +11,8 @@ function renderGameIcon(icon: GameNavigationItem["icon"]) {
   switch (icon) {
     case "sparkles":
       return <Sparkles className="h-4 w-4" />;
+    case "link":
+      return <Link2 className="h-4 w-4" />;
     case "waffle":
       return <Gamepad2 className="h-4 w-4" />;
     case "kitchen":

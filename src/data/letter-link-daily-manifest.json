@@ -1,0 +1,873 @@
+{
+  "version": 1,
+  "timezone": "UTC",
+  "cooldowns": {
+    "parent": 1,
+    "subtheme": 14,
+    "word": 7,
+    "level": 30
+  },
+  "entries": [
+    {
+      "date": "2026-12-25",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-ball-games",
+      "packHash": "c7c1f9dfa43650bf"
+    },
+    {
+      "date": "2026-12-26",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-breakfast-table",
+      "packHash": "45e01abe3a83e449"
+    },
+    {
+      "date": "2026-12-27",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-by-the-sea",
+      "packHash": "297e1e011538fbc7"
+    },
+    {
+      "date": "2026-12-28",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-architecture",
+      "packHash": "8b04f209b6bac124"
+    },
+    {
+      "date": "2026-12-29",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-art-studio",
+      "packHash": "af0c0bcb91ad0144"
+    },
+    {
+      "date": "2026-12-30",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-bakery-treats",
+      "packHash": "202ba72b0ba32d31"
+    },
+    {
+      "date": "2026-12-31",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-beach-day",
+      "packHash": "06a437b84ad5fde3"
+    },
+    {
+      "date": "2027-01-01",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-clothes-shop",
+      "packHash": "c2bde1366c00ae71"
+    },
+    {
+      "date": "2027-01-02",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-camping-trip",
+      "packHash": "96d42f9adb983cb9"
+    },
+    {
+      "date": "2027-01-03",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-bird-watching",
+      "packHash": "565a75dc1c070a24"
+    },
+    {
+      "date": "2027-01-04",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-city-streets",
+      "packHash": "4e3ed0fe39960eb0"
+    },
+    {
+      "date": "2027-01-05",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-dessert-shop",
+      "packHash": "d90208ee6716d13d"
+    },
+    {
+      "date": "2027-01-06",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-colors-paint",
+      "packHash": "86915c48001c82fe"
+    },
+    {
+      "date": "2027-01-07",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-digital-world",
+      "packHash": "682b6102c0a5b398"
+    },
+    {
+      "date": "2027-01-08",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-farm-yard",
+      "packHash": "0aec8c26b7570b57"
+    },
+    {
+      "date": "2027-01-09",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-forest-trail",
+      "packHash": "2b4320e2c47ea344"
+    },
+    {
+      "date": "2027-01-10",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-house-rooms",
+      "packHash": "a5d4e8cd09513729"
+    },
+    {
+      "date": "2027-01-11",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-garden-grows",
+      "packHash": "e66ba827cb403f10"
+    },
+    {
+      "date": "2027-01-12",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-human-body",
+      "packHash": "d50acb55c476a8ab"
+    },
+    {
+      "date": "2027-01-13",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-kitchen-basics",
+      "packHash": "25abc8ff99a7e619"
+    },
+    {
+      "date": "2027-01-14",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-music-class",
+      "packHash": "b0b8e8bf8fb019fd"
+    },
+    {
+      "date": "2027-01-15",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-myths-legends",
+      "packHash": "8d7f6bfe71537c10"
+    },
+    {
+      "date": "2027-01-16",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-ocean-deep",
+      "packHash": "90b2a17cbea57000"
+    },
+    {
+      "date": "2027-01-17",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-orchestra-stage",
+      "packHash": "d796bb96dba5dbc0"
+    },
+    {
+      "date": "2027-01-18",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-pet-pals",
+      "packHash": "2b989d48b5b8f566"
+    },
+    {
+      "date": "2027-01-19",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-river-lake",
+      "packHash": "40a6b7cdd768377d"
+    },
+    {
+      "date": "2027-01-20",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-science-lab",
+      "packHash": "8c560d25db0fd2ce"
+    },
+    {
+      "date": "2027-01-21",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-morning-routine",
+      "packHash": "eb1a4492d83e34b1"
+    },
+    {
+      "date": "2027-01-22",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-space-explorer",
+      "packHash": "9276d09cbed660b1"
+    },
+    {
+      "date": "2027-01-23",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-sports-court",
+      "packHash": "88100cc272f4b90f"
+    },
+    {
+      "date": "2027-01-24",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-tea-time",
+      "packHash": "9c20a7b55a3935bf"
+    },
+    {
+      "date": "2027-01-25",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-tools-workshop",
+      "packHash": "5f2798c44b1fdfcc"
+    },
+    {
+      "date": "2027-01-26",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-travel-day",
+      "packHash": "9c7d2026013d635a"
+    },
+    {
+      "date": "2027-01-27",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-weather-climate",
+      "packHash": "33df4aedaf5c16a0"
+    },
+    {
+      "date": "2027-01-28",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-world-landforms",
+      "packHash": "bdad435fc99b1c25"
+    },
+    {
+      "date": "2027-01-29",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-weather-watch",
+      "packHash": "280a33fc9cc3b932"
+    },
+    {
+      "date": "2027-01-30",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-ball-games",
+      "packHash": "c997bba4a1046b89"
+    },
+    {
+      "date": "2027-01-31",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-breakfast-table",
+      "packHash": "c6bb0986356556c7"
+    },
+    {
+      "date": "2027-02-01",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-by-the-sea",
+      "packHash": "786787c9b18860a9"
+    },
+    {
+      "date": "2027-02-02",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-architecture",
+      "packHash": "8b04f209b6bac124"
+    },
+    {
+      "date": "2027-02-03",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-art-studio",
+      "packHash": "af0c0bcb91ad0144"
+    },
+    {
+      "date": "2027-02-04",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-bakery-treats",
+      "packHash": "202ba72b0ba32d31"
+    },
+    {
+      "date": "2027-02-05",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-clothes-shop",
+      "packHash": "c2bde1366c00ae71"
+    },
+    {
+      "date": "2027-02-06",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-camping-trip",
+      "packHash": "96d42f9adb983cb9"
+    },
+    {
+      "date": "2027-02-07",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-dessert-shop",
+      "packHash": "d90208ee6716d13d"
+    },
+    {
+      "date": "2027-02-08",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-bird-watching",
+      "packHash": "565a75dc1c070a24"
+    },
+    {
+      "date": "2027-02-09",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-beach-day",
+      "packHash": "06a437b84ad5fde3"
+    },
+    {
+      "date": "2027-02-10",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-digital-world",
+      "packHash": "682b6102c0a5b398"
+    },
+    {
+      "date": "2027-02-11",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-city-streets",
+      "packHash": "4e3ed0fe39960eb0"
+    },
+    {
+      "date": "2027-02-12",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-colors-paint",
+      "packHash": "86915c48001c82fe"
+    },
+    {
+      "date": "2027-02-13",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-farm-yard",
+      "packHash": "0aec8c26b7570b57"
+    },
+    {
+      "date": "2027-02-14",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-forest-trail",
+      "packHash": "2b4320e2c47ea344"
+    },
+    {
+      "date": "2027-02-15",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-house-rooms",
+      "packHash": "a5d4e8cd09513729"
+    },
+    {
+      "date": "2027-02-16",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-garden-grows",
+      "packHash": "e66ba827cb403f10"
+    },
+    {
+      "date": "2027-02-17",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-human-body",
+      "packHash": "d50acb55c476a8ab"
+    },
+    {
+      "date": "2027-02-18",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-kitchen-basics",
+      "packHash": "25abc8ff99a7e619"
+    },
+    {
+      "date": "2027-02-19",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-music-class",
+      "packHash": "b0b8e8bf8fb019fd"
+    },
+    {
+      "date": "2027-02-20",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-myths-legends",
+      "packHash": "8d7f6bfe71537c10"
+    },
+    {
+      "date": "2027-02-21",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-ocean-deep",
+      "packHash": "90b2a17cbea57000"
+    },
+    {
+      "date": "2027-02-22",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-orchestra-stage",
+      "packHash": "d796bb96dba5dbc0"
+    },
+    {
+      "date": "2027-02-23",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-pet-pals",
+      "packHash": "2b989d48b5b8f566"
+    },
+    {
+      "date": "2027-02-24",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-river-lake",
+      "packHash": "40a6b7cdd768377d"
+    },
+    {
+      "date": "2027-02-25",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-science-lab",
+      "packHash": "8c560d25db0fd2ce"
+    },
+    {
+      "date": "2027-02-26",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-morning-routine",
+      "packHash": "eb1a4492d83e34b1"
+    },
+    {
+      "date": "2027-02-27",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-space-explorer",
+      "packHash": "9276d09cbed660b1"
+    },
+    {
+      "date": "2027-02-28",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-sports-court",
+      "packHash": "88100cc272f4b90f"
+    },
+    {
+      "date": "2027-03-01",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-tea-time",
+      "packHash": "9c20a7b55a3935bf"
+    },
+    {
+      "date": "2027-03-02",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-tools-workshop",
+      "packHash": "5f2798c44b1fdfcc"
+    },
+    {
+      "date": "2027-03-03",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-travel-day",
+      "packHash": "9c7d2026013d635a"
+    },
+    {
+      "date": "2027-03-04",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-weather-climate",
+      "packHash": "33df4aedaf5c16a0"
+    },
+    {
+      "date": "2027-03-05",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-world-landforms",
+      "packHash": "bdad435fc99b1c25"
+    },
+    {
+      "date": "2027-03-06",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-weather-watch",
+      "packHash": "280a33fc9cc3b932"
+    },
+    {
+      "date": "2027-03-07",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-ball-games",
+      "packHash": "c997bba4a1046b89"
+    },
+    {
+      "date": "2027-03-08",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-breakfast-table",
+      "packHash": "c6bb0986356556c7"
+    },
+    {
+      "date": "2027-03-09",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-by-the-sea",
+      "packHash": "786787c9b18860a9"
+    },
+    {
+      "date": "2027-03-10",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-architecture",
+      "packHash": "8b04f209b6bac124"
+    },
+    {
+      "date": "2027-03-11",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-art-studio",
+      "packHash": "af0c0bcb91ad0144"
+    },
+    {
+      "date": "2027-03-12",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-bakery-treats",
+      "packHash": "202ba72b0ba32d31"
+    },
+    {
+      "date": "2027-03-13",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-clothes-shop",
+      "packHash": "c2bde1366c00ae71"
+    },
+    {
+      "date": "2027-03-14",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-camping-trip",
+      "packHash": "96d42f9adb983cb9"
+    },
+    {
+      "date": "2027-03-15",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-dessert-shop",
+      "packHash": "d90208ee6716d13d"
+    },
+    {
+      "date": "2027-03-16",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-bird-watching",
+      "packHash": "565a75dc1c070a24"
+    },
+    {
+      "date": "2027-03-17",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-beach-day",
+      "packHash": "06a437b84ad5fde3"
+    },
+    {
+      "date": "2027-03-18",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-digital-world",
+      "packHash": "682b6102c0a5b398"
+    },
+    {
+      "date": "2027-03-19",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-city-streets",
+      "packHash": "4e3ed0fe39960eb0"
+    },
+    {
+      "date": "2027-03-20",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-colors-paint",
+      "packHash": "86915c48001c82fe"
+    },
+    {
+      "date": "2027-03-21",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-farm-yard",
+      "packHash": "0aec8c26b7570b57"
+    },
+    {
+      "date": "2027-03-22",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-forest-trail",
+      "packHash": "2b4320e2c47ea344"
+    },
+    {
+      "date": "2027-03-23",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-house-rooms",
+      "packHash": "a5d4e8cd09513729"
+    },
+    {
+      "date": "2027-03-24",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-garden-grows",
+      "packHash": "e66ba827cb403f10"
+    },
+    {
+      "date": "2027-03-25",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-human-body",
+      "packHash": "d50acb55c476a8ab"
+    },
+    {
+      "date": "2027-03-26",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-kitchen-basics",
+      "packHash": "25abc8ff99a7e619"
+    },
+    {
+      "date": "2027-03-27",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-music-class",
+      "packHash": "b0b8e8bf8fb019fd"
+    },
+    {
+      "date": "2027-03-28",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-myths-legends",
+      "packHash": "8d7f6bfe71537c10"
+    },
+    {
+      "date": "2027-03-29",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-ocean-deep",
+      "packHash": "90b2a17cbea57000"
+    },
+    {
+      "date": "2027-03-30",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-orchestra-stage",
+      "packHash": "d796bb96dba5dbc0"
+    },
+    {
+      "date": "2027-03-31",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-pet-pals",
+      "packHash": "2b989d48b5b8f566"
+    },
+    {
+      "date": "2027-04-01",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-river-lake",
+      "packHash": "40a6b7cdd768377d"
+    },
+    {
+      "date": "2027-04-02",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-science-lab",
+      "packHash": "8c560d25db0fd2ce"
+    },
+    {
+      "date": "2027-04-03",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-morning-routine",
+      "packHash": "eb1a4492d83e34b1"
+    },
+    {
+      "date": "2027-04-04",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-space-explorer",
+      "packHash": "9276d09cbed660b1"
+    },
+    {
+      "date": "2027-04-05",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-sports-court",
+      "packHash": "88100cc272f4b90f"
+    },
+    {
+      "date": "2027-04-06",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-tea-time",
+      "packHash": "9c20a7b55a3935bf"
+    },
+    {
+      "date": "2027-04-07",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-tools-workshop",
+      "packHash": "5f2798c44b1fdfcc"
+    },
+    {
+      "date": "2027-04-08",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-travel-day",
+      "packHash": "9c7d2026013d635a"
+    },
+    {
+      "date": "2027-04-09",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-weather-climate",
+      "packHash": "33df4aedaf5c16a0"
+    },
+    {
+      "date": "2027-04-10",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-world-landforms",
+      "packHash": "bdad435fc99b1c25"
+    },
+    {
+      "date": "2027-04-11",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-weather-watch",
+      "packHash": "280a33fc9cc3b932"
+    },
+    {
+      "date": "2027-04-12",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-ball-games",
+      "packHash": "c997bba4a1046b89"
+    },
+    {
+      "date": "2027-04-13",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-breakfast-table",
+      "packHash": "c6bb0986356556c7"
+    },
+    {
+      "date": "2027-04-14",
+      "locale": "en-US",
+      "contentVersion": 2,
+      "levelId": "daily-by-the-sea",
+      "packHash": "786787c9b18860a9"
+    },
+    {
+      "date": "2027-04-15",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-architecture",
+      "packHash": "8b04f209b6bac124"
+    },
+    {
+      "date": "2027-04-16",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-art-studio",
+      "packHash": "af0c0bcb91ad0144"
+    },
+    {
+      "date": "2027-04-17",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-bakery-treats",
+      "packHash": "202ba72b0ba32d31"
+    },
+    {
+      "date": "2027-04-18",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-clothes-shop",
+      "packHash": "c2bde1366c00ae71"
+    },
+    {
+      "date": "2027-04-19",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-camping-trip",
+      "packHash": "96d42f9adb983cb9"
+    },
+    {
+      "date": "2027-04-20",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-dessert-shop",
+      "packHash": "d90208ee6716d13d"
+    },
+    {
+      "date": "2027-04-21",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-bird-watching",
+      "packHash": "565a75dc1c070a24"
+    },
+    {
+      "date": "2027-04-22",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-beach-day",
+      "packHash": "06a437b84ad5fde3"
+    },
+    {
+      "date": "2027-04-23",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-digital-world",
+      "packHash": "682b6102c0a5b398"
+    },
+    {
+      "date": "2027-04-24",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-city-streets",
+      "packHash": "4e3ed0fe39960eb0"
+    },
+    {
+      "date": "2027-04-25",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-colors-paint",
+      "packHash": "86915c48001c82fe"
+    },
+    {
+      "date": "2027-04-26",
+      "locale": "en-US",
+      "contentVersion": 1,
+      "levelId": "daily-farm-yard",
+      "packHash": "0aec8c26b7570b57"
+    }
+  ]
+}

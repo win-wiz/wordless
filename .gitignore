@@ -52,8 +52,26 @@ yarn-error.log*
 .cache
 .kimi-code
 db/*
+!db/letter_link_schema.sql
 doc/*
 scripts/*
+!doc/crocword-core-gameplay.md
+!doc/letter-link-content-ops.md
+!scripts/build-letter-link-levels.mjs
+!scripts/check-letter-link.mjs
+!scripts/check-letter-link-browser.mjs
+!scripts/generate-letter-link-content.mjs
+!scripts/apply-letter-link-schema.mjs
+!scripts/seed-letter-link-db.mjs
+!scripts/replenish-letter-link-db.mjs
+!scripts/verify-letter-link-cron.mjs
+!scripts/sync-letter-link-cron-secrets.mjs
+!scripts/lib/
+scripts/lib/*
+!scripts/lib/letter-link-content.mjs
+!scripts/lib/letter-link-validation.mjs
+!scripts/lib/letter-link-db-target.mjs
+!scripts/lib/letter-link-models.mjs
 
 # cloudflare workers
 workers/**/.dev.vars

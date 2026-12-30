@@ -42,7 +42,18 @@
     "dev": "next dev",
     "generate:daily-schedule": "node ./scripts/generate-daily-schedule.js",
     "lint": "next lint",
-    "start": "next start"
+    "start": "next start",
+    "build:letter-link": "node --experimental-strip-types scripts/build-letter-link-levels.mjs",
+    "check:letter-link": "node --experimental-strip-types scripts/check-letter-link.mjs",
+    "generate:letter-link": "node --experimental-strip-types scripts/generate-letter-link-content.mjs",
+    "db:apply-letter-link-schema": "node --experimental-strip-types ./scripts/apply-letter-link-schema.mjs",
+    "db:seed-letter-link": "node --experimental-strip-types ./scripts/seed-letter-link-db.mjs",
+    "db:replenish-letter-link": "node --experimental-strip-types ./scripts/replenish-letter-link-db.mjs",
+    "db:verify-letter-link-cron": "node --experimental-strip-types ./scripts/verify-letter-link-cron.mjs",
+    "letter-link-cron:dev": "wrangler dev --config workers/letter-link-cron/wrangler.toml",
+    "letter-link-cron:deploy": "wrangler deploy --config workers/letter-link-cron/wrangler.toml",
+    "letter-link-cron:typecheck": "tsc --noEmit -p workers/letter-link-cron/tsconfig.json",
+    "letter-link-cron:sync-secrets": "node ./scripts/sync-letter-link-cron-secrets.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.17.4",

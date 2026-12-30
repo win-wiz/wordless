@@ -1,0 +1,36 @@
+name = "wordless-letter-link-cron"
+main = "src/index.ts"
+compatibility_date = "2025-03-10"
+
+[triggers]
+# UTC 18:20 = 北京时间次日 02:20，处于硅基流动 DeepSeek 闲时计费时段（北京 02:00-08:00），
+# 且与 strands-cron (00:05 UTC)、word-search-cron (00:12 UTC) 错开。
+crons = ["20 18 * * *"]
+
+[vars]
+# 每日排期保持从今天起至少 N 天有题（含今天）
+SCHEDULE_HORIZON_DAYS = "60"
+# 题库目标规模：达到目标后 cron 只做排期与水位检查，0 LLM 调用
+DAILY_POOL_TARGET = "90"
+PRACTICE_POOL_TARGET_PER_DIFFICULTY = "40"
+# 低于告警线触发 ALERT_WEBHOOK_URL
+DAILY_POOL_ALERT_THRESHOLD = "36"
+PRACTICE_POOL_ALERT_THRESHOLD = "16"
+# 单次 cron 最多新生成题数与总时间预算；初始大批量灌库请用本地脚本 replenish-letter-link-db.mjs
+GENERATE_MAX_PER_RUN = "6"
+GENERATE_TIME_BUDGET_MS = "600000"
+# 模型组合（已在硅基流动实测支持 json_object + enable_thinking:false，三个不同模型家族）
+LETTER_LINK_LLM_BASE_URL = "https://api.siliconflow.cn/v1"
+LETTER_LINK_GENERATOR_MODEL = "deepseek-ai/DeepSeek-V4-Flash"
+LETTER_LINK_GENERATOR_FAMILY = "deepseek"
+LETTER_LINK_REVIEWER_B_MODEL = "Qwen/Qwen3.5-35B-A3B"
+LETTER_LINK_REVIEWER_B_FAMILY = "qwen"
+LETTER_LINK_REVIEWER_C_MODEL = "THUDM/GLM-4-32B-0414"
+LETTER_LINK_REVIEWER_C_FAMILY = "glm"
+
+# 以下通过 wrangler secret put 配置（或运行 scripts/sync-letter-link-cron-secrets.sh）：
+#   TURSO_DATABASE_URL     - Turso 库地址（libsql://... 或 https://...）
+#   TURSO_AUTH_TOKEN       - Turso 访问令牌
+#   LETTER_LINK_API_KEY    - 硅基流动 API Key（若未设置则回退读 Worker secret STRANDS_LLM_API_KEY）
+#   ALERT_WEBHOOK_URL      - （可选）库存/失败告警 webhook，POST {text}
+#   MANUAL_TRIGGER_TOKEN   - （建议配置）/run 手动触发令牌
