@@ -5,6 +5,7 @@ import {
   normalizeReview,
   packHash,
   reviewAccepts,
+  lettersForTargets,
   sampleCrossingSubsets,
   seededShuffle,
   targetSignature,
@@ -163,6 +164,7 @@ export function buildGeneratorPrompt(input: {
   avoidThemeLabels?: string[];
   avoidWords?: string[];
   creativeSpark?: string[];
+  maxWheelLetters?: number;
 }) {
   const commonWordRules = [
     "3 to 8 uppercase English letters (A-Z only)",
@@ -176,7 +178,7 @@ export function buildGeneratorPrompt(input: {
       return JSON.stringify({
         task: `Propose 24 common English word candidates for the exact theme "${input.fixedThemeLabel}".`,
         fixedThemeLabel: input.fixedThemeLabel,
-        wordRules: [...commonWordRules, "All candidates must connect directly to the exact theme", "At least 16 of the 24 candidates must be easy enough that two strict reviewers would both accept them"],
+        wordRules: [...commonWordRules, "All candidates must connect directly to the exact theme", "At least 16 of the 24 candidates must be easy enough that two strict reviewers would both accept them", ...(input.maxWheelLetters ? [`Letter economy: candidates should share a compact letter alphabet so target subsets stay within ${input.maxWheelLetters} distinct letters total`] : [])],
         avoidRepeatingTheseTargetWordsWhenPossible: (input.avoidWords ?? []).slice(0, 80),
         output: {
           candidates: [{ text: "WORD", definition: "short meaning", themeRationale: "direct connection to theme" }],
@@ -187,13 +189,14 @@ export function buildGeneratorPrompt(input: {
       task: "Choose ONE fresh, specific, concrete everyday subtheme inside the given broad category and propose 24 common English word candidates for it.",
       broadCategory: input.parentCategory ?? { id: "general", label: "Everyday Life" },
       difficulty: input.difficulty,
+      ...(input.maxWheelLetters ? { wheelLetterBudget: { maxDistinctLettersForTargetSubset: input.maxWheelLetters } } : {}),
       subthemeRules: [
         "Label is 2 to 4 simple English words (letters and spaces only), concrete and familiar, not broad or abstract",
         "All target words must have a direct, easily explained connection to the subtheme (not a loose association)",
         "Do not reuse any label from avoidThemeLabels or a near-identical paraphrase of them",
       ],
       avoidThemeLabels: (input.avoidThemeLabels ?? []).slice(0, 250),
-      wordRules: [...commonWordRules, "At least 16 of the 24 candidates must be easy enough that two strict reviewers would both accept them as theme-relevant"],
+      wordRules: [...commonWordRules, "At least 16 of the 24 candidates must be easy enough that two strict reviewers would both accept them as theme-relevant", ...(input.maxWheelLetters ? [`Letter economy matters for crosswords: choose candidates that reuse a compact shared alphabet so a subset of target words has AT MOST ${input.maxWheelLetters} distinct letters in total (avoid rare letters Q/X/Z/J/K unless heavily shared)`] : [])],
       avoidRepeatingTheseTargetWordsWhenPossible: (input.avoidWords ?? []).slice(0, 80),
       output: {
         theme: { label: "Specific Subtheme Label", description: "A puzzle about specific subtheme." },
@@ -206,7 +209,8 @@ export function buildGeneratorPrompt(input: {
     task: "Propose 24 common English word candidates for an unthemed crossword practice puzzle.",
     mode: "practice",
     difficulty: input.difficulty,
-    wordRules: [...commonWordRules, "Vary word lengths from 3 to 8 letters, and make sure the words share many common letters with each other so they can cross in a crossword grid (words do NOT need to share a topic theme)"],
+    ...(input.maxWheelLetters ? { wheelLetterBudget: { maxDistinctLettersForTargetSubset: input.maxWheelLetters } } : {}),
+    wordRules: [...commonWordRules, "Vary word lengths from 3 to 8 letters, and make sure the words share many common letters with each other so they can cross in a crossword grid (words do NOT need to share a topic theme)", ...(input.maxWheelLetters ? [`Letter economy: choose candidates sharing a compact letter alphabet so a subset of target words stays within ${input.maxWheelLetters} distinct letters in total (avoid rare letters Q/X/Z/J/K unless heavily shared)`] : [])],
     internalCreativeAnchors: (input.creativeSpark ?? []),
     creativeAnchorRule: "Use these hidden anchors only to diversify your word pool ideas. Do NOT include anchors or a theme in output; candidates remain general unthemed words and must not all come from the same topic.",
     avoidRepeatingTheseTargetWordsWhenPossible: (input.avoidWords ?? []).slice(0, 80),
@@ -440,6 +444,9 @@ export async function generateValidatedPack(input: {
   }
   const reviewers = [models.reviewerB, models.reviewerC];
   const limits = DIFFICULTY_CONFIG[difficulty];
+  const effectiveMaxLetters = input.maxWheelLetters && input.maxWheelLetters > 0
+    ? Math.min(limits.maxLetters, input.maxWheelLetters)
+    : limits.maxLetters;
   const whitelist = new Set(dictionary.words);
 
   const generatorSystem = "You propose candidates only. You never approve or publish puzzle content. Return compact valid JSON.";
@@ -465,6 +472,7 @@ export async function generateValidatedPack(input: {
     avoidThemeLabels: input.avoidThemeLabels,
     avoidWords: input.avoidWords,
     creativeSpark: sparkValues,
+    maxWheelLetters: effectiveMaxLetters,
   });
 
   const generated = await chat(
@@ -545,6 +553,7 @@ export async function generateValidatedPack(input: {
     const sampleCount = size === limits.minWords ? Math.max(input.maxLayoutSamples ?? 400, 400) : 120;
     for (const subset of sampleCrossingSubsets(shuffledAccepted, size, sampleCount, random)) {
       const targetWords = subset.map((candidate) => candidate.text);
+      if (lettersForTargets(targetWords).length > effectiveMaxLetters) continue;
       if (input.existingSignatures?.has(targetSignature(mode, targetWords))) continue;
       try {
         const candidateLevel = buildLevel(
@@ -566,7 +575,6 @@ export async function generateValidatedPack(input: {
             dictionaryVersion: dictionary.version,
           },
         );
-        if (input.maxWheelLetters && input.maxWheelLetters > 0 && candidateLevel.letters.length > input.maxWheelLetters) continue;
         validatePublication(candidateLevel, dictionary);
         level = candidateLevel;
         break;

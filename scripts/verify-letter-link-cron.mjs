@@ -12,13 +12,14 @@ import {
   validatePublication,
 } from "../src/lib/letter-link/level-factory.ts";
 import {
+  buildGeneratorPrompt,
   filterWhitelistCandidates,
   generateValidatedPack,
   mapBatchReviews,
 } from "../src/lib/letter-link/content-generator.ts";
 import { runLetterLinkReplenishment } from "../src/lib/letter-link/replenish.ts";
 import { getDailyLetterLinkPuzzle, getPracticeLetterLinkPuzzle } from "../src/server/letter-link-puzzles.ts";
-import { daysBetween } from "../src/lib/letter-link/level-factory.ts";
+import { daysBetween, lettersForTargets } from "../src/lib/letter-link/level-factory.ts";
 
 const repoRoot = process.cwd();
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "letter-link-cron-verify-"));
@@ -28,9 +29,9 @@ const seeds = JSON.parse(fs.readFileSync(path.join(repoRoot, "content/letter-lin
 const levelsData = JSON.parse(fs.readFileSync(path.join(repoRoot, "src/data/letter-link-levels.json"), "utf8"));
 const manifestData = JSON.parse(fs.readFileSync(path.join(repoRoot, "src/data/letter-link-daily-manifest.json"), "utf8"));
 const seedsByDifficulty = {
-  easy: seeds.filter((p) => p.difficulty === "easy" && p.targetWords.length >= 5),
-  medium: seeds.filter((p) => p.difficulty === "medium" && p.targetWords.length >= 6),
-  hard: seeds.filter((p) => p.difficulty === "hard" && p.targetWords.length >= 7),
+  easy: seeds.filter((p) => p.difficulty === "easy" && p.targetWords.length >= 5 && lettersForTargets(p.targetWords).length <= 14),
+  medium: seeds.filter((p) => p.difficulty === "medium" && p.targetWords.length >= 6 && lettersForTargets(p.targetWords).length <= 14),
+  hard: seeds.filter((p) => p.difficulty === "hard" && p.targetWords.length >= 7 && lettersForTargets(p.targetWords).length <= 14),
 };
 
 let passed = 0;
@@ -156,6 +157,18 @@ test("纯 TS packHash 与 node:crypto SHA-256 逐位一致", () => {
     const expected = createHash("sha256").update(JSON.stringify(level)).digest("hex").slice(0, 16);
     assert.equal(packHash(level), expected);
   }
+});
+
+test("生成提示词携带字母预算引导且 effectiveMaxLetters 受难度原生上限约束", () => {
+  const easyPrompt = buildGeneratorPrompt({ mode: "daily", difficulty: "easy", maxWheelLetters: 11 });
+  const easyParsed = JSON.parse(easyPrompt);
+  assert.equal(easyParsed.wheelLetterBudget.maxDistinctLettersForTargetSubset, 11);
+  assert.ok(easyParsed.wordRules.some((r) => r.includes("11 distinct letters")));
+
+  const hardPrompt = buildGeneratorPrompt({ mode: "practice", difficulty: "hard", maxWheelLetters: 14 });
+  const hardParsed = JSON.parse(hardPrompt);
+  assert.equal(hardParsed.wheelLetterBudget.maxDistinctLettersForTargetSubset, 14);
+  assert.ok(hardParsed.wordRules.some((r) => r.includes("14 distinct letters")));
 });
 
 test("白名单过滤与审核枚举严格性（拒绝 high 伪枚举、重复 text、非法 reason）", () => {
@@ -318,7 +331,6 @@ test("补货：达到目标水位后自动停止，第二轮 0 LLM 调用", asyn
       generateMaxPerRun: 30,
       attemptsPerSlot: 2,
       levelGenerationReserveMs: 1,
-      maxWheelLetters: 15,
     };
     const summary = await runLetterLinkReplenishment({
       exec: db.exec, dictionary, chat: mock.chat, models: mockModels, config,
@@ -352,7 +364,7 @@ test("cron 故障语义：审核超时全失败告警；HTTP 401 立即停止不
   const db = openLocalDb(path.join(tmpDir, "failure-test.db"));
   try {
     await seedIntoDb(db.exec);
-    const baseCfg = { generateMaxPerRun: 5, attemptsPerSlot: 2, levelGenerationReserveMs: 1, maxWheelLetters: 15 };
+    const baseCfg = { generateMaxPerRun: 5, attemptsPerSlot: 2, levelGenerationReserveMs: 1 };
 
     const timeoutMock = createMockChat({ reviewerErrors: { "c-family": "timeout after 60000ms" } });
     const timeoutSummary = await runLetterLinkReplenishment({

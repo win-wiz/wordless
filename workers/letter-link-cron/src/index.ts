@@ -168,7 +168,7 @@ export async function runReplenishment(env: Env, overrides: { maxGenerate?: numb
     practiceAlertThreshold: parseIntEnv(env.PRACTICE_POOL_ALERT_THRESHOLD, 16, 0),
     generateMaxPerRun: overrides.maxGenerate ?? parseIntEnv(env.GENERATE_MAX_PER_RUN, 6, 0),
     generateTimeBudgetMs: parseIntEnv(env.GENERATE_TIME_BUDGET_MS, 600_000, 60_000),
-    maxWheelLetters: parseIntEnv(env.MAX_WHEEL_LETTERS, 12, 0),
+    maxWheelLetters: parseIntEnv(env.MAX_WHEEL_LETTERS, 14, 0),
   };
 
   if (!apiKey) {

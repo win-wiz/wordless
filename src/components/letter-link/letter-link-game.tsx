@@ -196,7 +196,6 @@ export default function LetterLinkGame() {
   const requestSeqRef = useRef(0);
   const serverDailyRef = useRef<DailySelection | null>(null);
   const boardSourceRef = useRef<BoardSource>("static_fallback");
-  const engagedBoardKeysRef = useRef(new Set<string>());
   const fallbackLoggedRef = useRef(new Set<string>());
 
   useEffect(() => {
@@ -234,7 +233,7 @@ export default function LetterLinkGame() {
     const timer = window.setTimeout(() => controller.abort(), 8000);
     try {
       const result = await fetchServerDaily(dateKey, controller.signal);
-      if (!result) {
+      if (!result || result.dateKey !== dateKey) {
         logFallbackOnce(`daily:${dateKey}`, { mode: "daily", reason: "daily_unavailable" });
         return;
       }
@@ -355,9 +354,10 @@ export default function LetterLinkGame() {
       if (currentKey !== dailyRef.current.dateKey) {
         const bundled = getBundledDailyForDateKey(currentKey);
         if (modeRef.current === "daily") {
+          const seq = ++requestSeqRef.current;
           const nextGame = getSavedState(saveRef.current, "daily", bundled.level, bundled.contentKey);
           applyDailyLevel(bundled, saveRef.current, nextGame.completed ? "Today’s puzzle is complete. Great work!" : "A new daily puzzle is ready.", false, "static_fallback");
-          void syncDailyFromServer(requestSeqRef.current, currentKey);
+          void syncDailyFromServer(seq, currentKey);
         } else {
           dailyRef.current = bundled;
           setDaily(bundled);
@@ -416,17 +416,16 @@ export default function LetterLinkGame() {
   }, [letterHintMode]);
 
   function commitGame(nextState: GameState) {
-    const nextSave = storeState(saveRef.current, mode, level, nextState, daily.contentKey);
-    gameRef.current = nextState;
+    const trackedState = nextState.startTracked ? nextState : { ...nextState, startTracked: true };
+    const nextSave = storeState(saveRef.current, mode, level, trackedState, daily.contentKey);
+    gameRef.current = trackedState;
     saveRef.current = nextSave;
-    setGame(nextState);
+    setGame(trackedState);
     setSave(nextSave);
   }
 
   function markBoardEngaged(trigger: "submit" | "hint") {
-    const key = mode === "daily" ? `daily:${daily.contentKey}` : `practice:${level.id}@${level.contentVersion}`;
-    if (engagedBoardKeysRef.current.has(key)) return;
-    engagedBoardKeysRef.current.add(key);
+    if (gameRef.current.startTracked) return;
     trackLetterLinkEvent("letter_link_level_start", {
       mode,
       difficulty: level.difficulty,
@@ -508,7 +507,8 @@ export default function LetterLinkGame() {
 
   function handleLetterHintToggle() {
     if (!letterHintMode && (gameRef.current.completed || getRemainingHints(gameRef.current) === 0)) {
-      trackLetterLinkEvent("letter_link_hint_blocked", { mode, difficulty: level.difficulty, reason: "limit-reached" });
+      const reason = gameRef.current.completed ? "completed" : "limit-reached";
+      trackLetterLinkEvent("letter_link_hint_blocked", { mode, difficulty: level.difficulty, reason });
       setFeedback("No free hints left for this puzzle. Keep connecting!");
       return;
     }

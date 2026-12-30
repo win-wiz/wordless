@@ -44,6 +44,7 @@ export function sanitizeGameState(level: LetterLinkLevel, value: unknown): GameS
     hintsUsed: safeInteger(value.hintsUsed),
     completed,
     completionClaimed: completed || value.completionClaimed === true,
+    ...(value.startTracked === true ? { startTracked: true } : {}),
   };
 }
 

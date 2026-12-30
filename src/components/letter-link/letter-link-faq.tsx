@@ -1,4 +1,4 @@
-import { DAILY_ROLLOVER_LABEL } from "@/lib/letter-link/daily-clock";
+import { DAILY_ROLLOVER_LABEL, DAILY_TIMEZONE_LABEL } from "@/lib/letter-link/daily-clock";
 
 const FAQ_ITEMS = [
   {
@@ -9,7 +9,7 @@ const FAQ_ITEMS = [
   {
     question: "What is the difference between Daily and Practice?",
     answer:
-      `Daily gives everyone the same themed crossword for the current Eastern Time date and refreshes at ${DAILY_ROLLOVER_LABEL} (Eastern Time midnight, automatically adjusting for daylight saving). Practice is unthemed, comes in three difficulties, and picks boards you have not completed yet before repeating any. Use the Daily / Practice switcher at the top of the game card, or the sidebar menu.`,
+      `Daily gives everyone the same themed crossword for the current ${DAILY_TIMEZONE_LABEL} date and refreshes at ${DAILY_ROLLOVER_LABEL} (${DAILY_TIMEZONE_LABEL} midnight, automatically adjusting for daylight saving). Practice is unthemed, comes in three difficulties, and picks boards you have not completed yet before repeating any. Use the Daily / Practice switcher at the top of the game card, or the sidebar menu.`,
   },
   {
     question: "How do the free hints work?",

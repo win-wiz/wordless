@@ -19,8 +19,8 @@ PRACTICE_POOL_ALERT_THRESHOLD = "16"
 # 单次 cron 最多新生成题数与总时间预算；初始大批量灌库请用本地脚本 replenish-letter-link-db.mjs
 GENERATE_MAX_PER_RUN = "6"
 GENERATE_TIME_BUDGET_MS = "600000"
-# 新生成关卡的轮盘字母数上限（不影响已入库关卡），避免手机端字母节点过密
-MAX_WHEEL_LETTERS = "12"
+# 新生成关卡的目标轮盘字母数上限（同时受各难度原生 maxLetters 约束，Easy 实际上限为 11；不影响已入库关卡）
+MAX_WHEEL_LETTERS = "14"
 # 模型组合（已在硅基流动实测支持 json_object + enable_thinking:false，三个不同模型家族）
 LETTER_LINK_LLM_BASE_URL = "https://api.siliconflow.cn/v1"
 LETTER_LINK_GENERATOR_MODEL = "deepseek-ai/DeepSeek-V4-Flash"

@@ -62,6 +62,7 @@ export type GameState = {
   hintsUsed: number;
   completed: boolean;
   completionClaimed: boolean;
+  startTracked?: boolean;
 };
 
 export type SubmissionKind =

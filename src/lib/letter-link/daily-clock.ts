@@ -1,30 +1,8 @@
-export const DAILY_TIMEZONE: string = "America/New_York";
-
-export const DAILY_TIMEZONE_LABEL = DAILY_TIMEZONE === "local"
-  ? "local time"
-  : DAILY_TIMEZONE === "America/New_York"
-    ? "Eastern Time (ET)"
-    : DAILY_TIMEZONE === "UTC"
-      ? "UTC"
-      : DAILY_TIMEZONE;
-
-export const DAILY_ROLLOVER_LABEL = DAILY_TIMEZONE === "local"
-  ? "midnight local time"
-  : DAILY_TIMEZONE === "America/New_York"
-    ? "midnight ET"
-    : DAILY_TIMEZONE === "UTC"
-      ? "00:00 UTC"
-      : `midnight ${DAILY_TIMEZONE}`;
-
-export function getLocalDateKey(date: Date = new Date()): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
+export const DAILY_TIMEZONE = "America/New_York";
+export const DAILY_TIMEZONE_LABEL = "Eastern Time (ET)";
+export const DAILY_ROLLOVER_LABEL = "midnight ET";
 
 export function getDateKeyInTimeZone(date: Date = new Date(), timeZone: string = DAILY_TIMEZONE): string {
-  if (timeZone === "local") return getLocalDateKey(date);
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
     year: "numeric",
@@ -63,10 +41,6 @@ function timeZoneOffsetMs(instantMs: number, timeZone: string): number {
 }
 
 export function nextMidnightDelayMs(date: Date = new Date(), timeZone: string = DAILY_TIMEZONE): number {
-  if (timeZone === "local") {
-    const nextLocal = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 0, 0, 0, 50);
-    return Math.max(100, nextLocal.getTime() - date.getTime());
-  }
   const todayKey = getDateKeyInTimeZone(date, timeZone);
   const [year, month, day] = todayKey.split("-").map(Number);
   const tomorrowKey = new Date(Date.UTC(year!, month! - 1, day! + 1)).toISOString().slice(0, 10);

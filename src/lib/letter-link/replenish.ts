@@ -2,7 +2,7 @@ import type { Difficulty, LetterLinkLevel } from "../../types/letter-link.ts";
 import { DAILY_LEVEL_COOLDOWN_DAYS } from "./selection.ts";
 import { LETTER_LINK_SCHEMA_STATEMENTS } from "./db-schema.ts";
 import { addDays, daysBetween, packHash, targetSignature } from "./level-factory.ts";
-import { DAILY_TIMEZONE, getDateKeyInTimeZone } from "./daily-clock.ts";
+import { getDailyDateKey } from "./daily-clock.ts";
 import {
   PARENT_CATEGORIES,
   generateValidatedPack,
@@ -47,7 +47,7 @@ export const DEFAULT_REPLENISH_CONFIG: ReplenishConfig = {
   generateTimeBudgetMs: 600_000,
   levelGenerationReserveMs: 150_000,
   attemptsPerSlot: 2,
-  maxWheelLetters: 12,
+  maxWheelLetters: 14,
 };
 
 export const SCHEDULE_COOLDOWNS = {
@@ -254,7 +254,7 @@ export async function runLetterLinkReplenishment(input: {
   const startedAt = Date.now();
   const config: ReplenishConfig = { ...DEFAULT_REPLENISH_CONFIG, ...(input.config ?? {}) };
   const now = input.now ?? new Date();
-  const todayKey = getDateKeyInTimeZone(now, DAILY_TIMEZONE === "local" ? "UTC" : DAILY_TIMEZONE);
+  const todayKey = getDailyDateKey(now);
   const alerts: string[] = [];
   const sendAlert = async (message: string) => {
     alerts.push(message);

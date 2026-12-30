@@ -2,7 +2,7 @@ import type { Client } from "@libsql/client";
 import type { Difficulty, LetterLinkLevel } from "../types/letter-link.ts";
 import { DAILY_LEVEL_COOLDOWN_DAYS, hashContentKey, selectPracticeLevel as selectPractice } from "../lib/letter-link/selection.ts";
 import { addDays } from "../lib/letter-link/level-factory.ts";
-import { DAILY_TIMEZONE, getDateKeyInTimeZone } from "../lib/letter-link/daily-clock.ts";
+import { getDailyDateKey } from "../lib/letter-link/daily-clock.ts";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const LOCALE = "en-US";
@@ -51,7 +51,7 @@ async function getPublishedDailyLevels(client: Client): Promise<LetterLinkLevel[
 export async function getDailyLetterLinkPuzzle(client: Client, requestedDate?: string): Promise<DailyLetterLinkPayload | null> {
   const dateKey = requestedDate && DATE_PATTERN.test(requestedDate)
     ? requestedDate
-    : getDateKeyInTimeZone(new Date(), DAILY_TIMEZONE === "local" ? "UTC" : DAILY_TIMEZONE);
+    : getDailyDateKey(new Date());
 
   const scheduleResult = await client.execute({
     sql: `SELECT level_id, content_version FROM letter_link_daily WHERE date = ? AND locale = ?`,

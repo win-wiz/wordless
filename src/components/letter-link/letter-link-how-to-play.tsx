@@ -1,4 +1,4 @@
-import { DAILY_ROLLOVER_LABEL } from "@/lib/letter-link/daily-clock";
+import { DAILY_ROLLOVER_LABEL, DAILY_TIMEZONE_LABEL } from "@/lib/letter-link/daily-clock";
 const STEPS = [
   {
     title: "Trace or tap letters",
@@ -21,7 +21,7 @@ const STEPS = [
 const MODES = [
   {
     title: "Daily challenge",
-    body: `A themed crossword for the Eastern Time date, resetting at ${DAILY_ROLLOVER_LABEL} (Eastern Time midnight, DST-aware). Switch with the Daily / Practice buttons on the game card or the sidebar menu; progress is saved by date and version.`,
+    body: `A themed crossword for the ${DAILY_TIMEZONE_LABEL} date, resetting at ${DAILY_ROLLOVER_LABEL} (${DAILY_TIMEZONE_LABEL} midnight, DST-aware). Switch with the Daily / Practice buttons on the game card or the sidebar menu; progress is saved by date and version.`,
   },
   {
     title: "Unlimited practice",

@@ -515,6 +515,16 @@ check(bundledForKey.dateKey === "2027-02-03" && bundledForKey.contentKey.startsW
 const shareText = buildLetterLinkShareText({ dateKey: "2027-02-03", targetCount: 6, hintsUsed: 1, bonusCount: 2 });
 check(shareText.includes("https://wordless.online/letter-link-game") && shareText.endsWith(LETTER_LINK_SHARE_URL) && shareText.includes("1 hint ·"), "Share text includes game URL and correct singular hint label");
 
+const trackedSaveProbe = sanitizeGameState(levels[0], { ...createInitialState(levels[0]), startTracked: true });
+check(trackedSaveProbe.startTracked === true, "sanitizeGameState preserves startTracked=true for durable level_start deduplication");
+check(!("startTracked" in sanitizeGameState(levels[0], createInitialState(levels[0]))), "sanitizeGameState omits startTracked key for untouched legacy state");
+const springSwitchDayNoonDelay = nextMidnightDelayMs(new Date("2027-03-14T06:59:00Z"), "America/New_York");
+const springSwitchDayAfter = new Date(new Date("2027-03-14T06:59:00Z").getTime() + springSwitchDayNoonDelay);
+check(getDateKeyInTimeZone(springSwitchDayAfter, "America/New_York") === "2027-03-15", "Spring-forward switch day (2027-03-14) next midnight lands on March 15 across the 23-hour day");
+const fallBackPreMidnightDelay = nextMidnightDelayMs(new Date("2027-11-07T05:59:00Z"), "America/New_York");
+const fallBackAfter = new Date(new Date("2027-11-07T05:59:00Z").getTime() + fallBackPreMidnightDelay);
+check(getDateKeyInTimeZone(fallBackAfter, "America/New_York") === "2027-11-08" && fallBackPreMidnightDelay > 22 * 3600_000 && fallBackPreMidnightDelay < 24 * 3600_000, "Fall-back switch day (2027-11-07, 25-hour day) rollover delay stays on 2027-11-08 without repeating midnight");
+
 const validation = spawnSync("python3", [
   ".agents/skills/letter-link-crossword/scripts/validate_levels.py",
   "src/data/letter-link-levels.json",
