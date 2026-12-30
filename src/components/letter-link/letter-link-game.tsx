@@ -6,8 +6,10 @@ import {
   Check,
   Crosshair,
   HelpCircle,
+  Infinity as InfinityIcon,
   Lightbulb,
   Share2,
+  Sparkles,
   Star,
   Trophy,
   X,
@@ -32,7 +34,10 @@ import {
   getHintCandidates,
   getRemainingHints,
 } from "@/lib/letter-link/engine";
-import { getDailySelection, getUtcDateKey, letterLinkLevels, selectPracticeLevel, type DailySelection } from "@/lib/letter-link/content";
+import { getBundledDailyForDateKey, letterLinkLevels, selectPracticeLevel, type DailySelection } from "@/lib/letter-link/content";
+import { DAILY_ROLLOVER_LABEL, getDailyDateKey, nextMidnightDelayMs } from "@/lib/letter-link/daily-clock";
+import { buildLetterLinkShareText } from "@/lib/letter-link/share";
+import { trackLetterLinkEvent } from "@/lib/letter-link/analytics";
 import {
   createEmptySave,
   getCompletedPracticeIds,
@@ -119,8 +124,8 @@ function pickLocalPracticeLevel(stored: SaveData, nextDifficulty: Difficulty, ex
   );
 }
 
-async function fetchServerDaily(signal?: AbortSignal): Promise<DailySelection | null> {
-  const response = await fetch("/api/letter-link/daily", { signal, headers: { Accept: "application/json" } });
+async function fetchServerDaily(dateKey: string, signal?: AbortSignal): Promise<DailySelection | null> {
+  const response = await fetch(`/api/letter-link/daily?date=${encodeURIComponent(dateKey)}`, { signal, headers: { Accept: "application/json" } });
   if (!response.ok) return null;
   const payload = await response.json() as { data?: { level?: unknown; dateKey?: unknown; contentKey?: unknown; isFallback?: unknown } | null };
   const data = payload?.data;
@@ -159,12 +164,14 @@ async function fetchServerPracticeLevel(input: {
   return level;
 }
 
+type BoardSource = "server" | "static_fallback" | "resume";
+
 export default function LetterLinkGame() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const urlMode: GameMode = isPracticeUrlMode(searchParams.get("mode")) ? "practice" : "daily";
-  const [daily, setDaily] = useState(() => getDailySelection());
+  const [daily, setDaily] = useState<DailySelection>(() => getBundledDailyForDateKey(getDailyDateKey()));
   const [mode, setMode] = useState<GameMode>(urlMode);
   const [level, setLevel] = useState<LetterLinkLevel>(daily.level);
   const [game, setGame] = useState<GameState>(() => getSavedState(
@@ -188,15 +195,20 @@ export default function LetterLinkGame() {
   const difficultyRef = useRef(difficulty);
   const requestSeqRef = useRef(0);
   const serverDailyRef = useRef<DailySelection | null>(null);
+  const boardSourceRef = useRef<BoardSource>("static_fallback");
+  const engagedBoardKeysRef = useRef(new Set<string>());
+  const fallbackLoggedRef = useRef(new Set<string>());
 
   useEffect(() => {
     saveRef.current = save;
   }, [save]);
 
-  const applyDailyLevel = useCallback((today: DailySelection, stored: SaveData, feedbackOverride?: string, updateUrl = true) => {
+  const applyDailyLevel = useCallback((today: DailySelection, stored: SaveData, feedbackOverride?: string, updateUrl = true, source: BoardSource = "static_fallback", via = "ui") => {
+    const prevMode = modeRef.current;
     const nextGame = getSavedState(stored, "daily", today.level, today.contentKey);
     modeRef.current = "daily";
     dailyRef.current = today;
+    boardSourceRef.current = source;
     setMode("daily");
     setDaily(today);
     setLevel(today.level);
@@ -206,37 +218,54 @@ export default function LetterLinkGame() {
     setLetterHintMode(false);
     setFeedback(feedbackOverride ?? (nextGame.completed ? "Today’s puzzle is complete. Great work!" : "Connect letters to find every hidden word."));
     if (updateUrl) router.replace(pathname, { scroll: false });
+    if (prevMode !== "daily") {
+      trackLetterLinkEvent("letter_link_mode_change", { from_mode: prevMode, to_mode: "daily", via });
+    }
   }, [pathname, router]);
 
-  const syncDailyFromServer = useCallback(async (seq: number) => {
+  const logFallbackOnce = useCallback((key: string, params: Record<string, string | number | boolean | undefined>) => {
+    if (fallbackLoggedRef.current.has(key)) return;
+    fallbackLoggedRef.current.add(key);
+    trackLetterLinkEvent("letter_link_api_fallback", params);
+  }, []);
+
+  const syncDailyFromServer = useCallback(async (seq: number, dateKey: string) => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 8000);
     try {
-      const result = await fetchServerDaily(controller.signal);
-      if (!result) return;
+      const result = await fetchServerDaily(dateKey, controller.signal);
+      if (!result) {
+        logFallbackOnce(`daily:${dateKey}`, { mode: "daily", reason: "daily_unavailable" });
+        return;
+      }
       serverDailyRef.current = result;
       if (seq !== requestSeqRef.current || modeRef.current !== "daily") return;
       if (dailyRef.current.contentKey !== result.contentKey || dailyRef.current.level.id !== result.level.id) {
-        applyDailyLevel(result, saveRef.current, undefined, false);
+        applyDailyLevel(result, saveRef.current, undefined, false, "server");
+      } else {
+        boardSourceRef.current = "server";
       }
     } catch {
-      return;
+      logFallbackOnce(`daily:${dateKey}`, { mode: "daily", reason: "fetch_error" });
     } finally {
       window.clearTimeout(timer);
     }
-  }, [applyDailyLevel]);
+  }, [applyDailyLevel, logFallbackOnce]);
 
-  const openDaily = useCallback((stored: SaveData) => {
+  const openDaily = useCallback((stored: SaveData, via = "ui") => {
     const seq = ++requestSeqRef.current;
+    const dateKey = getDailyDateKey();
     const cached = serverDailyRef.current;
-    const today = cached && cached.dateKey === getUtcDateKey() ? cached : getDailySelection();
-    applyDailyLevel(today, stored, undefined, true);
-    void syncDailyFromServer(seq);
+    const today = cached && cached.dateKey === dateKey ? cached : getBundledDailyForDateKey(dateKey);
+    applyDailyLevel(today, stored, undefined, true, cached && cached.dateKey === dateKey ? "server" : "static_fallback", via);
+    void syncDailyFromServer(seq, dateKey);
   }, [applyDailyLevel, syncDailyFromServer]);
 
-  const applyPracticeResult = useCallback((entry: { level: LetterLinkLevel; save: SaveData; game: GameState; feedback: string }) => {
+  const applyPracticeResult = useCallback((entry: { level: LetterLinkLevel; save: SaveData; game: GameState; feedback: string }, source: BoardSource, via = "ui") => {
+    const prevMode = modeRef.current;
     modeRef.current = "practice";
     difficultyRef.current = entry.level.difficulty;
+    boardSourceRef.current = source;
     setMode("practice");
     setDifficulty(entry.level.difficulty);
     setLevel(entry.level);
@@ -248,14 +277,18 @@ export default function LetterLinkGame() {
     setLetterHintMode(false);
     setFeedback(entry.feedback);
     router.replace(`${pathname}?mode=unlimited`, { scroll: false });
+    if (prevMode !== "practice") {
+      trackLetterLinkEvent("letter_link_mode_change", { from_mode: prevMode, to_mode: "practice", via });
+    }
   }, [pathname, router]);
 
   const openPractice = useCallback(async (
     stored: SaveData,
     nextDifficulty: Difficulty = difficultyRef.current,
-    options?: { forceNew?: boolean; excludedLevelId?: string },
+    options?: { forceNew?: boolean; excludedLevelId?: string; via?: string },
   ) => {
     const seq = ++requestSeqRef.current;
+    const via = options?.via ?? "ui";
 
     if (!options?.forceNew) {
       const savedLevel = stored.lastPracticeByDifficulty?.[nextDifficulty];
@@ -272,7 +305,7 @@ export default function LetterLinkGame() {
               save: nextSave,
               game: savedGame,
               feedback: "Resumed your in-progress puzzle.",
-            });
+            }, "resume", via);
             return;
           }
         } catch {
@@ -282,7 +315,7 @@ export default function LetterLinkGame() {
     }
 
     const localLevel = pickLocalPracticeLevel(stored, nextDifficulty, options?.excludedLevelId);
-    applyPracticeResult(assemblePracticeEntry(stored, nextDifficulty, localLevel));
+    applyPracticeResult(assemblePracticeEntry(stored, nextDifficulty, localLevel), "static_fallback", via);
 
     setPracticeLoading(true);
     const controller = new AbortController();
@@ -294,37 +327,40 @@ export default function LetterLinkGame() {
         completedIds: getAllCompletedPracticeIds(stored),
         excludeId: options?.excludedLevelId,
       }, controller.signal);
-      if (!serverLevel) return;
+      if (!serverLevel) {
+        if (seq === requestSeqRef.current) logFallbackOnce(`practice:${nextDifficulty}`, { mode: "practice", difficulty: nextDifficulty, reason: "practice_unavailable" });
+        return;
+      }
       if (seq !== requestSeqRef.current || modeRef.current !== "practice") return;
       if (gameRef.current.attempts > 0 || gameRef.current.solvedWordIds.length > 0) return;
-      applyPracticeResult(assemblePracticeEntry(saveRef.current, nextDifficulty, serverLevel, "No theme, no timer. Just find the words."));
+      applyPracticeResult(assemblePracticeEntry(saveRef.current, nextDifficulty, serverLevel, "No theme, no timer. Just find the words."), "server");
     } catch {
-      // Keep the bundled local practice board that is already on screen.
+      if (seq === requestSeqRef.current) logFallbackOnce(`practice:${nextDifficulty}`, { mode: "practice", difficulty: nextDifficulty, reason: "fetch_error" });
     } finally {
       window.clearTimeout(timer);
       if (seq === requestSeqRef.current) setPracticeLoading(false);
     }
-  }, [applyPracticeResult]);
+  }, [applyPracticeResult, logFallbackOnce]);
 
   useEffect(() => {
     let rolloverTimer = 0;
 
     function scheduleRefresh(refresh: () => void) {
       window.clearTimeout(rolloverTimer);
-      const nextUtcDay = new Date();
-      nextUtcDay.setUTCHours(24, 0, 0, 50);
-      rolloverTimer = window.setTimeout(refresh, nextUtcDay.getTime() - Date.now());
+      rolloverTimer = window.setTimeout(refresh, nextMidnightDelayMs());
     }
 
     function refreshDaily() {
-      const today = getDailySelection();
-      if (today.dateKey !== dailyRef.current.dateKey) {
-        dailyRef.current = today;
-        setDaily(today);
+      const currentKey = getDailyDateKey();
+      if (currentKey !== dailyRef.current.dateKey) {
+        const bundled = getBundledDailyForDateKey(currentKey);
         if (modeRef.current === "daily") {
-          const nextGame = getSavedState(saveRef.current, "daily", today.level, today.contentKey);
-          applyDailyLevel(today, saveRef.current, nextGame.completed ? "Today’s puzzle is complete. Great work!" : "A new UTC daily puzzle is ready.", false);
-          void syncDailyFromServer(requestSeqRef.current);
+          const nextGame = getSavedState(saveRef.current, "daily", bundled.level, bundled.contentKey);
+          applyDailyLevel(bundled, saveRef.current, nextGame.completed ? "Today’s puzzle is complete. Great work!" : "A new daily puzzle is ready.", false, "static_fallback");
+          void syncDailyFromServer(requestSeqRef.current, currentKey);
+        } else {
+          dailyRef.current = bundled;
+          setDaily(bundled);
         }
       }
       scheduleRefresh(refreshDaily);
@@ -349,17 +385,18 @@ export default function LetterLinkGame() {
     if (modeRef.current === "practice") {
       void openPractice(stored, difficultyRef.current);
     } else {
+      const dateKey = getDailyDateKey();
       const seq = ++requestSeqRef.current;
-      applyDailyLevel(getDailySelection(), stored, undefined, false);
-      void syncDailyFromServer(seq);
+      applyDailyLevel(getBundledDailyForDateKey(dateKey), stored, undefined, false);
+      void syncDailyFromServer(seq, dateKey);
     }
     setHydrated(true);
   }, [applyDailyLevel, openPractice, syncDailyFromServer]);
 
   useEffect(() => {
     if (urlMode === modeRef.current) return;
-    if (urlMode === "daily") openDaily(saveRef.current);
-    else void openPractice(saveRef.current, difficultyRef.current);
+    if (urlMode === "daily") openDaily(saveRef.current, "url");
+    else void openPractice(saveRef.current, difficultyRef.current, { via: "url" });
   }, [urlMode, openDaily, openPractice]);
 
   useEffect(() => {
@@ -386,10 +423,34 @@ export default function LetterLinkGame() {
     setSave(nextSave);
   }
 
+  function markBoardEngaged(trigger: "submit" | "hint") {
+    const key = mode === "daily" ? `daily:${daily.contentKey}` : `practice:${level.id}@${level.contentVersion}`;
+    if (engagedBoardKeysRef.current.has(key)) return;
+    engagedBoardKeysRef.current.add(key);
+    trackLetterLinkEvent("letter_link_level_start", {
+      mode,
+      difficulty: level.difficulty,
+      level_id: level.id,
+      content_key: mode === "daily" ? daily.contentKey : undefined,
+      level_source: boardSourceRef.current,
+      trigger,
+    });
+  }
+
   function handleSubmit(path: string[]) {
     const result = applySubmission(level, gameRef.current, path);
     if (result.kind === "empty") return;
+    markBoardEngaged("submit");
     commitGame(result.state);
+
+    trackLetterLinkEvent("letter_link_submit", {
+      mode,
+      difficulty: level.difficulty,
+      result_kind: result.kind,
+      word_length: path.length,
+      solved_count: result.state.solvedWordIds.length,
+      target_count: level.words.length,
+    });
 
     if (result.kind === "target") {
       setFeedback(result.justCompleted
@@ -405,29 +466,54 @@ export default function LetterLinkGame() {
       setFeedback(`${result.word} is not in this puzzle. Keep connecting.`);
     }
 
-    if (result.justCompleted) setCompletionOpen(true);
+    if (result.justCompleted) {
+      trackLetterLinkEvent("letter_link_complete", {
+        mode,
+        difficulty: level.difficulty,
+        level_id: level.id,
+        content_key: mode === "daily" ? daily.contentKey : undefined,
+        hints_used: result.state.hintsUsed,
+        bonus_count: result.state.claimedBonusWords.length,
+        attempts: result.state.attempts,
+        score: result.state.score,
+        level_source: boardSourceRef.current,
+      });
+      setCompletionOpen(true);
+    }
   }
 
   function handleHint() {
     setLetterHintMode(false);
     const result = applyHint(level, gameRef.current);
     if (result.kind === "revealed") {
+      markBoardEngaged("hint");
       commitGame(result.state);
       const remaining = getRemainingHints(result.state);
+      trackLetterLinkEvent("letter_link_hint", {
+        mode,
+        difficulty: level.difficulty,
+        hint_type: "random",
+        hints_used: result.state.hintsUsed,
+        hints_left: remaining,
+      });
       setFeedback(`A letter has been revealed. ${remaining} free ${remaining === 1 ? "hint" : "hints"} left.`);
     } else if (result.kind === "limit-reached") {
+      trackLetterLinkEvent("letter_link_hint_blocked", { mode, difficulty: level.difficulty, reason: "limit-reached" });
       setFeedback("No free hints left for this puzzle. Keep connecting!");
     } else {
+      trackLetterLinkEvent("letter_link_hint_blocked", { mode, difficulty: level.difficulty, reason: "unavailable" });
       setFeedback("There are no more letters to reveal.");
     }
   }
 
   function handleLetterHintToggle() {
     if (!letterHintMode && (gameRef.current.completed || getRemainingHints(gameRef.current) === 0)) {
+      trackLetterLinkEvent("letter_link_hint_blocked", { mode, difficulty: level.difficulty, reason: "limit-reached" });
       setFeedback("No free hints left for this puzzle. Keep connecting!");
       return;
     }
     if (!letterHintMode && getHintCandidates(level, gameRef.current).length === 0) {
+      trackLetterLinkEvent("letter_link_hint_blocked", { mode, difficulty: level.difficulty, reason: "no_cells" });
       setFeedback("There are no more letters to reveal.");
       return;
     }
@@ -446,30 +532,56 @@ export default function LetterLinkGame() {
   function handleLetterPick(letter: string) {
     const result = applyLetterHint(level, gameRef.current, letter);
     if (result.kind === "revealed") {
+      markBoardEngaged("hint");
       const count = result.cellKeys?.length ?? 1;
       commitGame(result.state);
       setLetterHintMode(false);
       const remaining = getRemainingHints(result.state);
+      trackLetterLinkEvent("letter_link_hint", {
+        mode,
+        difficulty: level.difficulty,
+        hint_type: "letter",
+        spaces_revealed: count,
+        hints_used: result.state.hintsUsed,
+        hints_left: remaining,
+      });
       setFeedback(`Revealed ${count} hidden ${count === 1 ? "space" : "spaces"} for ${letter}. ${remaining} free ${remaining === 1 ? "hint" : "hints"} left.`);
     } else if (result.kind === "limit-reached") {
+      trackLetterLinkEvent("letter_link_hint_blocked", { mode, difficulty: level.difficulty, reason: "limit-reached" });
       setLetterHintMode(false);
       setFeedback("No free hints left for this puzzle. Keep connecting!");
     } else {
+      trackLetterLinkEvent("letter_link_hint_blocked", { mode, difficulty: level.difficulty, reason: "no_letter_cells" });
       setFeedback(`No hidden spaces left for ${letter}. Pick another letter or press Cancel.`);
     }
   }
 
   async function shareDailyResult() {
-    const text = [
-      `Letter Links · ${daily.dateKey}`,
-      `${"🟩".repeat(level.words.length)} ${level.words.length}/${level.words.length} words`,
-      `💡 ${game.hintsUsed} hints used · ✨ ${game.claimedBonusWords.length} bonus`,
-    ].join("\n");
+    const text = buildLetterLinkShareText({
+      dateKey: daily.dateKey,
+      targetCount: level.words.length,
+      hintsUsed: game.hintsUsed,
+      bonusCount: game.claimedBonusWords.length,
+    });
+
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: "Letter Links", text });
+        toast.success("Result shared");
+        trackLetterLinkEvent("letter_link_share", { mode, method: "native", hints_used: game.hintsUsed, bonus_count: game.claimedBonusWords.length });
+        return;
+      } catch (error) {
+        if ((error as { name?: string })?.name === "AbortError") return;
+      }
+    }
+
     try {
       await navigator.clipboard.writeText(text);
       toast.success("Result copied to clipboard");
+      trackLetterLinkEvent("letter_link_share", { mode, method: "clipboard", hints_used: game.hintsUsed, bonus_count: game.claimedBonusWords.length });
     } catch {
       toast.error("Clipboard access is unavailable");
+      trackLetterLinkEvent("letter_link_share", { mode, method: "clipboard_failed" });
     }
   }
 
@@ -520,15 +632,46 @@ export default function LetterLinkGame() {
           </button>
         </div>
 
-        <div className="rounded-[28px] border border-stone-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(28,25,23,0.03),0_16px_36px_-28px_rgba(28,25,23,0.18)] sm:p-6">
+        <div className="rounded-[28px] border border-stone-200/80 bg-white p-3.5 shadow-[0_1px_2px_rgba(28,25,23,0.03),0_16px_36px_-28px_rgba(28,25,23,0.18)] sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-stone-100 pb-3">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h2 className="text-xl font-semibold leading-7 tracking-tight text-stone-800">
-                {mode === "daily" ? level.theme?.label : "Free play"}
-              </h2>
-              <p className="text-xs leading-5 text-stone-500">
-                {mode === "daily" ? level.theme?.description : "No theme and no timer. Just find the words."}
-              </p>
+            <div className="flex flex-col items-start gap-2.5">
+              <div className="inline-flex rounded-xl border border-stone-200 bg-stone-50 p-1" role="group" aria-label="Game mode">
+                <button
+                  type="button"
+                  aria-pressed={mode === "daily"}
+                  onClick={() => {
+                    if (mode !== "daily") openDaily(saveRef.current, "game_card");
+                  }}
+                  className={cn(
+                    "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors motion-reduce:transition-none",
+                    mode === "daily" ? "bg-white text-violet-700 shadow-sm" : "text-stone-500 hover:text-violet-700",
+                  )}
+                >
+                  <Sparkles className="h-3.5 w-3.5" /> Daily
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={mode === "practice"}
+                  onClick={() => {
+                    if (mode !== "practice") void openPractice(saveRef.current, difficultyRef.current, { via: "game_card" });
+                  }}
+                  className={cn(
+                    "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors motion-reduce:transition-none",
+                    mode === "practice" ? "bg-violet-600 text-white shadow-sm" : "text-stone-500 hover:text-violet-700",
+                  )}
+                >
+                  <InfinityIcon className="h-3.5 w-3.5" /> Practice
+                </button>
+              </div>
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h1 className="text-xl font-semibold leading-7 tracking-tight text-stone-800">Letter Links</h1>
+                <span className="text-sm font-semibold text-violet-700">
+                  {mode === "daily" ? level.theme?.label : "Free play"}
+                </span>
+                <p className="text-xs leading-5 text-stone-500">
+                  {mode === "daily" ? level.theme?.description : "No theme and no timer. Just find the words."}
+                </p>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-stone-500">
@@ -540,7 +683,10 @@ export default function LetterLinkGame() {
                       type="button"
                       aria-pressed={difficulty === item.id}
                       onClick={() => {
-                        if (item.id !== difficulty) void openPractice(saveRef.current, item.id);
+                        if (item.id !== difficulty) {
+                          trackLetterLinkEvent("letter_link_difficulty", { difficulty: item.id });
+                          void openPractice(saveRef.current, item.id, { via: "difficulty_button" });
+                        }
                       }}
                       className={cn(
                         "h-8 rounded-lg px-3 text-xs font-semibold transition-colors motion-reduce:transition-none",
@@ -552,7 +698,10 @@ export default function LetterLinkGame() {
                   ))}
                 </div>
               )}
-              <span className="tabular-nums">{mode === "daily" ? formatDailyDate(daily.dateKey) : "Practice"}</span>
+              <span className="tabular-nums" title={mode === "daily" ? `New daily puzzle at ${DAILY_ROLLOVER_LABEL}` : undefined}>
+                {mode === "daily" ? formatDailyDate(daily.dateKey) : "Practice"}
+                {mode === "daily" && <span className="ml-1.5 hidden text-stone-400 md:inline">· new at {DAILY_ROLLOVER_LABEL}</span>}
+              </span>
               <span className="inline-flex items-center gap-2.5">
                 <span className="text-stone-300" aria-hidden="true">·</span>
                 <span className="font-semibold tabular-nums text-stone-600">
@@ -567,12 +716,12 @@ export default function LetterLinkGame() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-8">
-            <section className="flex w-full min-w-0 flex-col p-3 sm:p-5">
+          <div className="grid grid-cols-1 items-stretch gap-3 lg:grid-cols-2 lg:gap-8">
+            <section className="flex w-full min-w-0 flex-col p-1.5 sm:p-5">
               <CrosswordBoard level={level} state={game} />
             </section>
 
-            <section className="mx-auto flex w-full max-w-[500px] flex-col border-t border-stone-100 p-3 pt-5 sm:p-5 lg:max-w-none lg:border-t-0">
+            <section className="mx-auto flex w-full max-w-[380px] flex-col border-t border-stone-100 p-2.5 pt-3 sm:max-w-[440px] sm:p-5 lg:max-w-none lg:border-t-0">
               <LetterWheel
                 level={level}
                 disabled={game.completed}
@@ -666,7 +815,7 @@ export default function LetterLinkGame() {
             <DialogDescription className="text-stone-500">Connect letters. Complete the crossword.</DialogDescription>
           </DialogHeader>
           <ol className="space-y-4 text-sm leading-6 text-stone-600">
-            <li className="flex gap-3"><span className="font-bold text-violet-600">01</span><span>Use the Daily / Unlimited switcher in the sidebar menu to pick the themed daily puzzle or unthemed practice.</span></li>
+            <li className="flex gap-3"><span className="font-bold text-violet-600">01</span><span>Use the Daily / Practice switcher at the top of the game card (or the sidebar menu) to pick the themed daily puzzle or unthemed practice. Daily resets at {DAILY_ROLLOVER_LABEL}.</span></li>
             <li className="flex gap-3"><span className="font-bold text-violet-600">02</span><span>Drag through letters without reusing a node and release to submit, or tap letters one at a time and press Submit.</span></li>
             <li className="flex gap-3"><span className="font-bold text-violet-600">03</span><span>Words from this puzzle’s bonus list add to your bonus count and are never required to finish. Repeats never count twice.</span></li>
             <li className="flex gap-3"><span className="font-bold text-violet-600">04</span><span>You get 3 free hints per puzzle, shared between Hint (one random space) and Letter (all hidden spaces for a letter you pick). Keyboard: Space selects, Enter submits, Backspace undoes, Escape clears or cancels letter hint.</span></li>

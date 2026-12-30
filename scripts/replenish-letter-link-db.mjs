@@ -33,6 +33,7 @@ const dailyPoolTarget = numberArg("--daily-target", 90);
 const practiceTargetPerDifficulty = numberArg("--practice-target", 40);
 const timeBudgetMs = numberArg("--budget-ms", 600_000);
 const attemptsPerSlot = numberArg("--attempts-per-slot", 2);
+const maxWheelLetters = numberArg("--max-wheel-letters", 12);
 
 const target = resolveLetterLinkDbTarget({ remote });
 const db = openLetterLinkDb(target);
@@ -84,6 +85,7 @@ try {
       generateMaxPerRun: maxGenerate,
       generateTimeBudgetMs: timeBudgetMs,
       attemptsPerSlot,
+      maxWheelLetters,
     },
     alerter,
     logger: (line) => console.log(`[replenish] ${line}`),

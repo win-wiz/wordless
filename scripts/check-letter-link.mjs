@@ -16,6 +16,8 @@ import {
   pathToWord,
 } from "../src/lib/letter-link/engine.ts";
 import { getDailySelection, selectPracticeLevel } from "../src/lib/letter-link/selection.ts";
+import { getDateKeyInTimeZone, nextMidnightDelayMs, getDailyDateKey, DAILY_TIMEZONE } from "../src/lib/letter-link/daily-clock.ts";
+import { buildLetterLinkShareText, LETTER_LINK_SHARE_URL } from "../src/lib/letter-link/share.ts";
 import { createEmptySave, getCompletedPracticeIds, getSavedState, sanitizeGameState, sanitizeSave, storeState } from "../src/lib/letter-link/persistence.ts";
 import { DIFFICULTY_CONFIG, buildLevel, buildManifest, collectPriorVersions, layoutWords, normalizeReview, packHash, reviewAccepts, validateLevel } from "./lib/letter-link-content.mjs";
 import { promoteGeneratedLevel, validatePublication } from "./lib/letter-link-validation.mjs";
@@ -498,6 +500,20 @@ const genV2 = { ...genV1, contentVersion: 2, replacementReason: "Fix generated p
 check(collectPriorVersions([], [genV1], genV2).length === 0, "Batch-retained v1 already satisfies generated v2 lineage");
 check(collectPriorVersions([genV1], [], genV2).length === 1, "Published generated v1 from previousLevels is retained when only v2 candidate is on disk");
 checkThrows(() => collectPriorVersions([], [], genV2), "Replacement without any published or batch prior version fails closed");
+
+check(DAILY_TIMEZONE === "America/New_York", "Daily rollover timezone is America/New_York (ET)");
+check(getDateKeyInTimeZone(new Date("2026-12-31T04:59:59Z"), "America/New_York") === "2026-12-30", "ET date stays on previous calendar day until ET midnight, not UTC midnight");
+check(getDateKeyInTimeZone(new Date("2026-12-31T05:00:01Z"), "America/New_York") === "2026-12-31", "ET date flips at ET midnight (05:00 UTC in winter)");
+check(getDateKeyInTimeZone(new Date("2027-07-01T03:59:59Z"), "America/New_York") === "2027-06-30", "ET date respects EDT (UTC-4) in summer");
+const etDelayMs = nextMidnightDelayMs(new Date("2026-12-31T04:59:00Z"), "America/New_York");
+check(Math.abs(etDelayMs - 60_050) < 50, "nextMidnightDelayMs targets next ET midnight with a small buffer");
+const dstNextKey = getDateKeyInTimeZone(new Date(new Date("2027-03-15T03:59:00Z").getTime() + nextMidnightDelayMs(new Date("2027-03-15T03:59:00Z"), "America/New_York")), "America/New_York");
+check(dstNextKey === "2027-03-15", "nextMidnightDelayMs lands on next calendar date across DST");
+check(getDailyDateKey(new Date("2027-01-01T04:30:00Z")) === "2026-12-31", "getDailyDateKey uses ET calendar date");
+const bundledForKey = getDailySelection(levels, manifest.entries, new Date("2027-02-03T12:00:00Z"));
+check(bundledForKey.dateKey === "2027-02-03" && bundledForKey.contentKey.startsWith("2027-02-03:en-US:"), "Bundled fallback can be selected for an explicit ET dateKey");
+const shareText = buildLetterLinkShareText({ dateKey: "2027-02-03", targetCount: 6, hintsUsed: 1, bonusCount: 2 });
+check(shareText.includes("https://wordless.online/letter-link-game") && shareText.endsWith(LETTER_LINK_SHARE_URL) && shareText.includes("1 hint ·"), "Share text includes game URL and correct singular hint label");
 
 const validation = spawnSync("python3", [
   ".agents/skills/letter-link-crossword/scripts/validate_levels.py",

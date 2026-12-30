@@ -5,9 +5,9 @@ export default function LetterLinkHero() {
         <p className="mb-4 text-sm font-semibold uppercase tracking-[0.32em] text-stone-500">
           Daily Theme + Unlimited Practice
         </p>
-        <h1 className="mb-6 text-4xl font-black tracking-tight text-stone-800 md:text-6xl">
+        <h2 className="mb-6 text-4xl font-black tracking-tight text-stone-800 md:text-6xl">
           Letter Links: Connect Letters to Complete the Crossword
-        </h1>
+        </h2>
         <div className="mx-auto mb-8 h-1 w-20 rounded-full bg-amber-300" />
         <p className="max-w-3xl text-lg leading-relaxed text-stone-600 md:text-xl">
           Drag or tap through letters on the wheel to spell hidden words and fill

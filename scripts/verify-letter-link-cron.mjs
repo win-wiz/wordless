@@ -318,6 +318,7 @@ test("补货：达到目标水位后自动停止，第二轮 0 LLM 调用", asyn
       generateMaxPerRun: 30,
       attemptsPerSlot: 2,
       levelGenerationReserveMs: 1,
+      maxWheelLetters: 15,
     };
     const summary = await runLetterLinkReplenishment({
       exec: db.exec, dictionary, chat: mock.chat, models: mockModels, config,
@@ -351,7 +352,7 @@ test("cron 故障语义：审核超时全失败告警；HTTP 401 立即停止不
   const db = openLocalDb(path.join(tmpDir, "failure-test.db"));
   try {
     await seedIntoDb(db.exec);
-    const baseCfg = { generateMaxPerRun: 5, attemptsPerSlot: 2, levelGenerationReserveMs: 1 };
+    const baseCfg = { generateMaxPerRun: 5, attemptsPerSlot: 2, levelGenerationReserveMs: 1, maxWheelLetters: 15 };
 
     const timeoutMock = createMockChat({ reviewerErrors: { "c-family": "timeout after 60000ms" } });
     const timeoutSummary = await runLetterLinkReplenishment({

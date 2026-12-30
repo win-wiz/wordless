@@ -55,4 +55,24 @@ Waffle Game is a unique grid-based word puzzle where players swap letter positio
 - 15-swap limit adds difficulty
 - Tests both horizontal and vertical thinking
 - Perfect for logic and reasoning enthusiasts
-- Daily updated new puzzles 
+- Daily updated new puzzles
+
+## Letter Links
+
+- [Letter Links Game Page](https://wordless.online/letter-link-game) - Letter-connect crossword word game with daily themed puzzles and unlimited practice
+
+**Keywords**: letter link game, word connect, crossword puzzle, letter wheel game, daily word game, word puzzle practice, free hints
+
+**Game Description**:
+Letter Links lets players connect letters on a wheel to spell words and fill a connected crossword grid. It offers a themed Daily puzzle (resetting at midnight Eastern Time) plus unthemed Easy, Medium, and Hard practice boards with saved progress and three free hints per puzzle.
+
+**How to Play**:
+1. **Connect Letters**: Drag across letter circles without reusing a circle and release to submit, or tap letters and press Submit word.
+2. **Fill the Crossword**: Target words turn their spaces green; shared crossing letters are revealed across words.
+3. **Bonus Words**: Extra valid words from the puzzle's bonus list add to your bonus count without being required to finish.
+4. **Hints**: Each puzzle includes 3 free hints shared between Hint (one space) and Letter (all hidden spaces for a chosen letter).
+
+**Game Features**:
+- Themed daily challenge and three difficulty levels of unthemed practice
+- Unlimited letter node uniqueness per path, undo by dragging back, shuffle wheel, and full keyboard support (Space, Enter, Backspace, Escape)
+- Automatically saved local progress and in-progress practice board resume

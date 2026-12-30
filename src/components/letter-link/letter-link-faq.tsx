@@ -1,3 +1,5 @@
+import { DAILY_ROLLOVER_LABEL } from "@/lib/letter-link/daily-clock";
+
 const FAQ_ITEMS = [
   {
     question: "Is Letter Links free to play?",
@@ -7,7 +9,7 @@ const FAQ_ITEMS = [
   {
     question: "What is the difference between Daily and Practice?",
     answer:
-      "Daily gives everyone the same themed crossword for the current UTC date. Practice is unthemed, comes in three difficulties, and picks boards you have not completed yet before repeating any. Open the sidebar menu and use the Daily / Unlimited switcher next to Local Games to choose between them.",
+      `Daily gives everyone the same themed crossword for the current Eastern Time date and refreshes at ${DAILY_ROLLOVER_LABEL} (Eastern Time midnight, automatically adjusting for daylight saving). Practice is unthemed, comes in three difficulties, and picks boards you have not completed yet before repeating any. Use the Daily / Practice switcher at the top of the game card, or the sidebar menu.`,
   },
   {
     question: "How do the free hints work?",
@@ -17,7 +19,7 @@ const FAQ_ITEMS = [
   {
     question: "Why did some spaces start already revealed?",
     answer:
-      "Easy boards start with 2 spaces open and Medium with 1 to give you a starting point; Hard boards start with none. Pre-opened spaces never use up a hint, and hints never target spaces that are already visible.",
+      "Some Easy and Medium boards, and some daily boards, start with 1 to 2 spaces open to give you a starting point, while others start blank. Pre-opened spaces never use up a hint, and hints never target spaces that are already visible.",
   },
   {
     question: "Do I have to find bonus words to finish a puzzle?",

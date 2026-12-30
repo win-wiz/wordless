@@ -3,21 +3,25 @@ import manifestData from "../../data/letter-link-daily-manifest.json";
 import {
   getDailySelection as selectDaily,
   selectPracticeLevel as selectPractice,
-} from "./selection";
+} from "./selection.ts";
 import type {
   DailyManifestEntry,
   Difficulty,
   LetterLinkLevel,
-} from "../../types/letter-link";
+} from "../../types/letter-link.ts";
 
 export const letterLinkLevels = levelData as LetterLinkLevel[];
 const manifestEntries = manifestData.entries as DailyManifestEntry[];
 
-export type { DailySelection } from "./selection";
-export { getUtcDateKey, hashContentKey } from "./selection";
+export type { DailySelection } from "./selection.ts";
+export { getUtcDateKey, hashContentKey } from "./selection.ts";
 
 export function getDailySelection(date = new Date()): ReturnType<typeof selectDaily> {
   return selectDaily(letterLinkLevels, manifestEntries, date);
+}
+
+export function getBundledDailyForDateKey(dateKey: string): ReturnType<typeof selectDaily> {
+  return selectDaily(letterLinkLevels, manifestEntries, new Date(`${dateKey}T12:00:00Z`));
 }
 
 export function selectPracticeLevel(

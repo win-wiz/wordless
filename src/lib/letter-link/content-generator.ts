@@ -432,6 +432,7 @@ export async function generateValidatedPack(input: {
   seed?: string;
   creativeSparkSeed?: string;
   maxLayoutSamples?: number;
+  maxWheelLetters?: number;
 }): Promise<GeneratedLevelResult> {
   const { models, chat, dictionary, mode, difficulty } = input;
   if (models.reviewerB.family === models.reviewerC.family || models.reviewerB.model === models.reviewerC.model) {
@@ -565,6 +566,7 @@ export async function generateValidatedPack(input: {
             dictionaryVersion: dictionary.version,
           },
         );
+        if (input.maxWheelLetters && input.maxWheelLetters > 0 && candidateLevel.letters.length > input.maxWheelLetters) continue;
         validatePublication(candidateLevel, dictionary);
         level = candidateLevel;
         break;

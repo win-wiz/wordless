@@ -1,3 +1,4 @@
+import { DAILY_ROLLOVER_LABEL } from "@/lib/letter-link/daily-clock";
 const STEPS = [
   {
     title: "Trace or tap letters",
@@ -5,7 +6,7 @@ const STEPS = [
   },
   {
     title: "Watch the crossword fill in",
-    body: "Target words lock into their spaces and reveal shared crossing letters. Easy boards start with 2 spaces open and Medium with 1 to give you a foothold; Hard boards start blank.",
+    body: "Target words lock into their spaces and reveal shared crossing letters. Some boards start with 1 or 2 spaces already open to give you a foothold, while others (including most Hard boards) start blank.",
   },
   {
     title: "Collect bonus words on the side",
@@ -20,11 +21,11 @@ const STEPS = [
 const MODES = [
   {
     title: "Daily challenge",
-    body: "A themed crossword chosen for the UTC date. Pick Daily in the sidebar menu to play it; progress is saved by date and version, and refreshes automatically each UTC day.",
+    body: `A themed crossword for the Eastern Time date, resetting at ${DAILY_ROLLOVER_LABEL} (Eastern Time midnight, DST-aware). Switch with the Daily / Practice buttons on the game card or the sidebar menu; progress is saved by date and version.`,
   },
   {
     title: "Unlimited practice",
-    body: "Unthemed puzzles at Easy, Medium, or Hard. Choose Unlimited in the sidebar menu; selection skips completed boards until the whole difficulty is finished, then starts fresh replays.",
+    body: "Unthemed puzzles at Easy, Medium, or Hard. Pick Practice on the game card; selection skips completed boards until the whole difficulty is finished, then starts fresh replays, and resumes your in-progress board when you return.",
   },
 ] as const;
 
@@ -37,7 +38,7 @@ const KEYBOARD_SHORTCUTS = [
 
 export default function LetterLinkHowToPlay() {
   return (
-    <section className="w-full px-4 pb-16">
+    <section id="how-to-play" tabIndex={-1} className="w-full scroll-mt-24 px-4 pb-16 focus:outline-none">
       <div className="mx-auto max-w-4xl">
         <div className="mb-12 text-center">
           <h2 className="text-3xl font-bold text-stone-800">How to play Letter Links</h2>

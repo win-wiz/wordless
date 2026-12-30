@@ -12,6 +12,7 @@ import { AuthDialogProvider } from "@/components/auth/auth-dialog-provider";
 
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://wordless.online"),
   title: "Wordless Game - Free Word Puzzle & Brain Training Online",
   description: "Play Wordless Game free! Challenge yourself with our addictive word puzzle featuring 6 attempts, smart hints, and 3-8 letter words. Perfect for vocabulary building.",
   icons: [{ rel: "icon", url: "/favicon.ico" }],
