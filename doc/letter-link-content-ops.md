@@ -158,3 +158,6 @@ Worker `wrangler.toml` 默认值：
 - **鉴权与链路实测**：不带 token 访问 `/run` 返回 403；带 token `/run` 成功连接远端 Turso 并返回排期覆盖与库存摘要。
 - **本地访问 `workers.dev` 网络注意**：本机直连 `*.workers.dev` 会超时（运营商/DNS 拦截），需走本机系统代理（如 `curl -x http://127.0.0.1:7897 ...` 或 `HTTPS_PROXY=http://127.0.0.1:7897`）。Cloudflare 上的定时 cron 运行在 Cloudflare 边缘网络，不依赖本机代理；本地脚本写 Turso、调硅基流动均为国内/直连可达。
 - **发布顺序安全性**：先灌库、后发布主站完全安全——旧版主站没有调用 `/api/letter-link/*`，新表数据只在后台累积；主站（Cloudflare Pages）发布新版代码后自动开始消费 DB 题库（主站代码 push / Pages 发布由仓库所有者执行）。若主站先于灌库完成发布，也有打包静态题兜底，不会白屏。
+
+- **初始库存灌满结果（2026-12-30 完成）**：远端 `letter_link_levels` 最新已发布关卡共 **210 个**——每日 90 个独立主题（Easy/Medium/Hard 各 30，主题 slug 去重正好 90），练习 Easy/Medium/Hard 各 40。全部 210 关独立复核 `validatePublication` 与 Python `validate_levels.py --strict-adjacency` 全过。生产 Worker 手动 `/run`（默认参数）实测返回 `ok: true`、`llmStatus: "skipped_targets_met"`、`generatedCount: 0`（达标后 0 LLM 调用）、耗时约 0.9s。Worker 当前部署版本 `85d3d3e0`（含生成器 temperature 0.9、12 词分批审核+补审、最新优先主题防重与父主题均衡）。
+
