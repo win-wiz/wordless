@@ -1,0 +1,29 @@
+{
+  "id": "level-001",
+  "rows": 3,
+  "columns": 3,
+  "letters": ["C", "A", "T", "E"],
+  "words": [
+    {
+      "id": "cat",
+      "text": "CAT",
+      "row": 1,
+      "column": 0,
+      "direction": "across"
+    },
+    {
+      "id": "ate",
+      "text": "ATE",
+      "row": 0,
+      "column": 2,
+      "direction": "down"
+    }
+  ],
+  "bonusWords": ["EAT", "TEA"],
+  "rewards": {
+    "target": 10,
+    "bonus": 2,
+    "completion": 20
+  },
+  "hintCost": 15
+}

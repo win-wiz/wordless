@@ -1,0 +1,43 @@
+{
+  "id": "broken-001",
+  "rows": 4,
+  "columns": 4,
+  "letters": ["C", "A", "T", "E"],
+  "words": [
+    {
+      "id": "cat",
+      "text": "CAT",
+      "row": 1,
+      "column": 0,
+      "direction": "across"
+    },
+    {
+      "id": "are",
+      "text": "ARE",
+      "row": 0,
+      "column": 2,
+      "direction": "down"
+    },
+    {
+      "id": "tea",
+      "text": "TEA",
+      "row": 3,
+      "column": 0,
+      "direction": "across"
+    },
+    {
+      "id": "at",
+      "text": "AT",
+      "row": 3,
+      "column": 2,
+      "direction": "across"
+    }
+  ],
+  "bonusWords": ["CAT", "EAT"],
+  "rewards": {
+    "target": 10,
+    "bonus": 2,
+    "completion": 20
+  },
+  "hintCost": 15
+}

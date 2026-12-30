@@ -1,0 +1,83 @@
+{
+  "id": "daily-ocean-shore-001",
+  "mode": "daily",
+  "locale": "en-US",
+  "theme": {
+    "id": "ocean-shore",
+    "parentId": "ocean",
+    "locale": "en-US",
+    "label": "At the Shore",
+    "kind": "evergreen"
+  },
+  "candidates": [
+    {
+      "text": "WAVE",
+      "normalizedText": "WAVE",
+      "definition": "A moving ridge of water on the surface of the sea.",
+      "themeRationale": "Waves are a familiar feature of the shore.",
+      "source": "whitelist",
+      "reviews": [
+        {
+          "reviewerId": "reviewer-b",
+          "modelFamily": "family-b",
+          "modelVersion": "example-version-b",
+          "rubricVersion": "word-quality-v1",
+          "spelling": "accept",
+          "commonness": "accept",
+          "relevance": "accept",
+          "appropriateness": "accept",
+          "confidence": "high",
+          "reasons": ["Common concrete noun with a direct relationship to the theme."]
+        },
+        {
+          "reviewerId": "reviewer-c",
+          "modelFamily": "family-c",
+          "modelVersion": "example-version-c",
+          "rubricVersion": "word-quality-v1",
+          "spelling": "accept",
+          "commonness": "accept",
+          "relevance": "accept",
+          "appropriateness": "accept",
+          "confidence": "high",
+          "reasons": ["Familiar word and directly observable at the shore."]
+        }
+      ]
+    },
+    {
+      "text": "SAND",
+      "normalizedText": "SAND",
+      "definition": "Fine grains of rock and mineral found on beaches.",
+      "themeRationale": "Sand is a familiar material found on many shores.",
+      "source": "whitelist",
+      "reviews": [
+        {
+          "reviewerId": "reviewer-b",
+          "modelFamily": "family-b",
+          "modelVersion": "example-version-b",
+          "rubricVersion": "word-quality-v1",
+          "spelling": "accept",
+          "commonness": "accept",
+          "relevance": "accept",
+          "appropriateness": "accept",
+          "confidence": "high",
+          "reasons": ["Common concrete noun with a direct relationship to the theme."]
+        },
+        {
+          "reviewerId": "reviewer-c",
+          "modelFamily": "family-c",
+          "modelVersion": "example-version-c",
+          "rubricVersion": "word-quality-v1",
+          "spelling": "accept",
+          "commonness": "accept",
+          "relevance": "accept",
+          "appropriateness": "accept",
+          "confidence": "high",
+          "reasons": ["Familiar word and a common feature of beaches."]
+        }
+      ]
+    }
+  ],
+  "status": "reviewed",
+  "generatorVersion": "example-generator-a",
+  "dictionaryVersion": "example-whitelist-v1"
+}

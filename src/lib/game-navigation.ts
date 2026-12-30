@@ -40,19 +40,6 @@ export const GAME_NAVIGATION_ITEMS: readonly GameNavigationItem[] = [
     includeInMoreGames: true,
   },
   {
-    id: "letter-links",
-    title: "Letter Links",
-    shortTitle: "Letter Links",
-    tagline: "Connect letters to complete a crossword",
-    href: "/letter-link-game",
-    source: "local",
-    icon: "link",
-    isNew: true,
-    modeSupport: "toggle",
-    includeInMobileSidebar: true,
-    includeInMoreGames: true,
-  },
-  {
     id: "waffle",
     title: "Waffle",
     shortTitle: "Waffle",
@@ -96,6 +83,19 @@ export const GAME_NAVIGATION_ITEMS: readonly GameNavigationItem[] = [
     href: "/word-search-game",
     source: "local",
     icon: "search",
+    isNew: false,
+    modeSupport: "toggle",
+    includeInMobileSidebar: true,
+    includeInMoreGames: true,
+  },
+  {
+    id: "letter-links",
+    title: "Letter Links",
+    shortTitle: "Letter Links",
+    tagline: "Connect letters to complete a crossword",
+    href: "/letter-link-game",
+    source: "local",
+    icon: "link",
     isNew: true,
     modeSupport: "toggle",
     includeInMobileSidebar: true,
@@ -125,6 +125,7 @@ export const GAME_NAVIGATION_ITEMS: readonly GameNavigationItem[] = [
     includeInMobileSidebar: false,
     includeInMoreGames: false,
   },
+  
 ] as const;
 
 export function getGameByPathname(pathname: string) {
