@@ -192,7 +192,7 @@ export function buildGeneratorPrompt(input: {
         "All target words must have a direct, easily explained connection to the subtheme (not a loose association)",
         "Do not reuse any label from avoidThemeLabels or a near-identical paraphrase of them",
       ],
-      avoidThemeLabels: (input.avoidThemeLabels ?? []).slice(0, 150),
+      avoidThemeLabels: (input.avoidThemeLabels ?? []).slice(0, 250),
       wordRules: [...commonWordRules, "At least 16 of the 24 candidates must be easy enough that two strict reviewers would both accept them as theme-relevant"],
       avoidRepeatingTheseTargetWordsWhenPossible: (input.avoidWords ?? []).slice(0, 80),
       output: {

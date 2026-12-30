@@ -224,7 +224,7 @@ export type ReplenishSummary = {
 
 async function readAllPublishedLevels(exec: StatementExecutor): Promise<LetterLinkLevel[]> {
   const result = await exec([{
-    sql: `SELECT id, content_version, level_json, pack_hash FROM letter_link_levels WHERE status = 'published'`,
+    sql: `SELECT id, content_version, level_json, pack_hash FROM letter_link_levels WHERE status = 'published' ORDER BY created_at DESC, content_version DESC`,
   }]);
   const levels: LetterLinkLevel[] = [];
   for (const row of result[0]?.rows ?? []) {
@@ -397,7 +397,7 @@ export async function runLetterLinkReplenishment(input: {
           slot: {
             kind: "daily",
             difficulty: leastRepresentedDailyDifficulty(pools.latest),
-            parentCategory: leastRecentlyUsedParent(parentLastUsedDate),
+            parentCategory: leastRecentlyUsedParent(parentLastUsedDate, pools.latest),
           },
           pressure: dailyPressure,
         },
@@ -565,8 +565,14 @@ function leastRepresentedDailyDifficulty(latest: Map<string, LetterLinkLevel>): 
   return [...DIFFICULTIES].sort((a, b) => counts[a] - counts[b])[0]!;
 }
 
-function leastRecentlyUsedParent(lastUsed: Map<string, string>): { id: string; label: string } {
+function leastRecentlyUsedParent(lastUsed: Map<string, string>, latest: Map<string, LetterLinkLevel>): { id: string; label: string } {
+  const poolCounts = new Map<string, number>();
+  for (const level of latest.values()) {
+    if (level.mode === "daily" && level.theme) poolCounts.set(level.theme.parentId, (poolCounts.get(level.theme.parentId) ?? 0) + 1);
+  }
   return [...PARENT_CATEGORIES].sort((a, b) => {
+    const countDiff = (poolCounts.get(a.id) ?? 0) - (poolCounts.get(b.id) ?? 0);
+    if (countDiff !== 0) return countDiff;
     const aDate = lastUsed.get(a.id) ?? "0000-00-00";
     const bDate = lastUsed.get(b.id) ?? "0000-00-00";
     return aDate.localeCompare(bDate) || a.id.localeCompare(b.id);
