@@ -96,22 +96,56 @@ function sanitizeLastPractice(value: unknown): Partial<Record<Difficulty, Letter
   return result;
 }
 
+export const MAX_PRACTICE_STATES = 60;
+export const MAX_COMPLETED_PRACTICE_IDS = 2000;
+
+function prunePracticeEntries(
+  practice: Record<string, GameState>,
+  completedIds: string[],
+): { practice: Record<string, GameState>; completedPracticeIds: string[] } {
+  const keys = Object.keys(practice);
+  const evictCount = Math.max(0, keys.length - MAX_PRACTICE_STATES);
+  const evictedKeys = keys.slice(0, evictCount);
+  const keepKeys = keys.slice(evictCount);
+  const completed = stringArray(completedIds).slice(-MAX_COMPLETED_PRACTICE_IDS);
+  const completedSet = new Set(completed);
+  for (const levelId of evictedKeys) {
+    const state = practice[levelId];
+    if (isRecord(state) && state.completed === true && !completedSet.has(levelId)) {
+      completedSet.add(levelId);
+      completed.push(levelId);
+    }
+  }
+  return {
+    practice: Object.fromEntries(keepKeys.map((key) => [key, practice[key]!])) as Record<string, GameState>,
+    completedPracticeIds: completed.slice(-MAX_COMPLETED_PRACTICE_IDS),
+  };
+}
+
 export function sanitizeSave(value: unknown): SaveData | null {
   if (!isRecord(value) || (value.version !== 1 && value.version !== 2)) return null;
   const lastPracticeByDifficulty = sanitizeLastPractice(value.lastPracticeByDifficulty);
+  const pruned = prunePracticeEntries(
+    stripLegacyCoins(value.practice),
+    stringArray(value.completedPracticeIds).slice(-MAX_COMPLETED_PRACTICE_IDS),
+  );
   return {
     version: 2,
     daily: stripLegacyCoins(value.daily),
-    practice: stripLegacyCoins(value.practice),
+    practice: pruned.practice,
     recentPractice: stringArray(value.recentPractice).slice(0, 12),
+    ...(pruned.completedPracticeIds.length > 0 ? { completedPracticeIds: pruned.completedPracticeIds } : {}),
     ...(Object.keys(lastPracticeByDifficulty).length > 0 ? { lastPracticeByDifficulty } : {}),
   };
 }
 
 export function getCompletedPracticeIdsFromSave(save: SaveData): string[] {
-  return Object.entries(save.practice)
-    .filter(([, state]) => isRecord(state) && state.completed === true)
-    .map(([levelId]) => levelId);
+  return [...new Set([
+    ...(save.completedPracticeIds ?? []),
+    ...Object.entries(save.practice)
+      .filter(([, state]) => isRecord(state) && state.completed === true)
+      .map(([levelId]) => levelId),
+  ])];
 }
 
 export function loadSave(): SaveData {
@@ -170,6 +204,15 @@ export function getCompletedPracticeIds(save: SaveData, levels: LetterLinkLevel[
     .map(([levelId]) => levelId);
 }
 
+export function getEffectiveCompletedPracticeIds(save: SaveData, bundledLevels: LetterLinkLevel[]): string[] {
+  const validatedKnown = getCompletedPracticeIds(save, bundledLevels);
+  const knownIds = new Set(bundledLevels.filter((level) => level.mode === "practice").map((level) => level.id));
+  const unvalidatedFromSave = getCompletedPracticeIdsFromSave(save).filter(
+    (id) => !(knownIds.has(id) && save.practice[id] !== undefined),
+  );
+  return [...new Set([...validatedKnown, ...unvalidatedFromSave])];
+}
+
 export function storeState(
   save: SaveData,
   mode: GameMode,
@@ -187,5 +230,14 @@ export function storeState(
       daily: Object.fromEntries(keys.map((key) => [key, daily[key]])) as Record<string, GameState>,
     };
   }
-  return { ...save, version: 2, practice: { ...save.practice, [level.id]: state } };
+  const nextPractice = { ...save.practice };
+  delete nextPractice[level.id];
+  nextPractice[level.id] = state;
+  const pruned = prunePracticeEntries(nextPractice, save.completedPracticeIds ?? []);
+  return {
+    ...save,
+    version: 2,
+    practice: pruned.practice,
+    ...(pruned.completedPracticeIds.length > 0 ? { completedPracticeIds: pruned.completedPracticeIds } : {}),
+  };
 }

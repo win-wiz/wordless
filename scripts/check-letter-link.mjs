@@ -6,6 +6,7 @@ import {
   applyHint,
   applyLetterHint,
   applySubmission,
+  buildBoard,
   createInitialState,
   enterNode,
   findPathForWord,
@@ -18,7 +19,7 @@ import {
 import { getDailySelection, selectPracticeLevel } from "../src/lib/letter-link/selection.ts";
 import { getDateKeyInTimeZone, nextMidnightDelayMs, getDailyDateKey, DAILY_TIMEZONE } from "../src/lib/letter-link/daily-clock.ts";
 import { buildLetterLinkShareText, LETTER_LINK_SHARE_URL } from "../src/lib/letter-link/share.ts";
-import { createEmptySave, getCompletedPracticeIds, getSavedState, sanitizeGameState, sanitizeSave, storeState } from "../src/lib/letter-link/persistence.ts";
+import { createEmptySave, getCompletedPracticeIds, getCompletedPracticeIdsFromSave, getEffectiveCompletedPracticeIds, getSavedState, MAX_PRACTICE_STATES, sanitizeGameState, sanitizeSave, storeState } from "../src/lib/letter-link/persistence.ts";
 import { DIFFICULTY_CONFIG, buildLevel, buildManifest, collectPriorVersions, layoutWords, normalizeReview, packHash, reviewAccepts, validateLevel } from "./lib/letter-link-content.mjs";
 import { promoteGeneratedLevel, validatePublication } from "./lib/letter-link-validation.mjs";
 import { sampleSubsets } from "./generate-letter-link-content.mjs";
@@ -216,6 +217,22 @@ check(!("coins" in save), "Save data has no top-level wallet");
 check(getSavedState(save, "daily", dailyA.level, dailyA.contentKey).hintsUsed === 2, "Daily keeps its own hint usage independent of practice");
 check(getSavedState(save, "daily", dailyA.level, dailyA.contentKey).solvedWordIds.length === 1, "Daily solved words stay isolated by content key");
 check(getSavedState(save, "practice", practice).hintsUsed === 1, "Practice keeps its own hint usage independent of daily");
+let prunedPracticeSave = createEmptySave();
+const earlyPracticeId = "practice-prune-early-completed";
+prunedPracticeSave = storeState(prunedPracticeSave, "practice", { ...practice, id: earlyPracticeId }, { ...practiceState, completed: true, attempts: 4 });
+for (let index = 0; index < MAX_PRACTICE_STATES + 15; index += 1) {
+  prunedPracticeSave = storeState(prunedPracticeSave, "practice", { ...practice, id: `practice-prune-${index}` }, { ...practiceState, attempts: index });
+}
+check(Object.keys(prunedPracticeSave.practice).length === MAX_PRACTICE_STATES, "Practice save states stay bounded at the configured cap");
+check(!(earlyPracticeId in prunedPracticeSave.practice), "Oldest practice state is evicted once cap is exceeded");
+check(getCompletedPracticeIdsFromSave(prunedPracticeSave).includes(earlyPracticeId), "Completed ID of an evicted practice state is still remembered");
+const resanitizedPracticeSave = sanitizeSave(JSON.parse(JSON.stringify(prunedPracticeSave)));
+check(resanitizedPracticeSave && Object.keys(resanitizedPracticeSave.practice).length === MAX_PRACTICE_STATES && getCompletedPracticeIdsFromSave(resanitizedPracticeSave).includes(earlyPracticeId), "Sanitizing a legacy oversized practice save prunes states without losing completed IDs");
+const retainedCompletedId = Object.keys(prunedPracticeSave.practice).at(-1);
+prunedPracticeSave = storeState(prunedPracticeSave, "practice", { ...practice, id: retainedCompletedId }, { ...practiceState, completed: true, attempts: 2 });
+check(!(prunedPracticeSave.completedPracticeIds ?? []).includes(retainedCompletedId), "Retained completed states are not duplicated into evicted completedPracticeIds");
+check(getCompletedPracticeIdsFromSave(prunedPracticeSave).includes(retainedCompletedId), "Retained completed state is still reported from practice map");
+check(Object.isFrozen(buildBoard(dailyA.level)) && Object.isFrozen(buildBoard(dailyA.level)[0]?.wordIds), "Cached buildBoard output is frozen against accidental mutation");
 const legacySave = sanitizeSave({
   version: 1,
   coins: 120,
@@ -349,6 +366,10 @@ check(
   migratedPractice.completionClaimed &&
   !getCompletedPracticeIds(migratedPracticeSave, levels).includes(v2Practice.id),
   "v1 completed practice keeps all solved words on v2 superset and is not excluded from play",
+);
+check(
+  !getEffectiveCompletedPracticeIds(migratedPracticeSave, levels).includes(v2Practice.id),
+  "Effective completed IDs trust validated bundled state over raw legacy completed flags",
 );
 
 const midReplayLevel = easyPractice[0];

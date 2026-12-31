@@ -21,11 +21,11 @@ const STEPS = [
 const MODES = [
   {
     title: "Daily challenge",
-    body: `A themed crossword for the ${DAILY_TIMEZONE_LABEL} date, resetting at ${DAILY_ROLLOVER_LABEL} (${DAILY_TIMEZONE_LABEL} midnight, DST-aware). Switch with the Daily / Practice buttons on the game card or the sidebar menu; progress is saved by date and version.`,
+    body: `A themed crossword for the ${DAILY_TIMEZONE_LABEL} date, resetting at ${DAILY_ROLLOVER_LABEL} (${DAILY_TIMEZONE_LABEL} midnight, DST-aware). Switch with the Daily / Unlimited toggle in the sidebar menu; progress is saved by date and version.`,
   },
   {
     title: "Unlimited practice",
-    body: "Unthemed puzzles at Easy, Medium, or Hard. Pick Practice on the game card; selection skips completed boards until the whole difficulty is finished, then starts fresh replays, and resumes your in-progress board when you return.",
+    body: "Unthemed puzzles at Easy, Medium, or Hard. Open the sidebar menu and choose Unlimited to switch to practice; selection skips completed boards until the whole difficulty is finished, then starts fresh replays, and resumes your in-progress board when you return.",
   },
 ] as const;
 
@@ -38,7 +38,7 @@ const KEYBOARD_SHORTCUTS = [
 
 export default function LetterLinkHowToPlay() {
   return (
-    <section id="how-to-play" tabIndex={-1} className="w-full scroll-mt-24 px-4 pb-16 focus:outline-none">
+    <section id="how-to-play-guide" tabIndex={-1} className="w-full scroll-mt-24 px-4 pb-16 focus:outline-none">
       <div className="mx-auto max-w-4xl">
         <div className="mb-12 text-center">
           <h2 className="text-3xl font-bold text-stone-800">How to play Letter Links</h2>

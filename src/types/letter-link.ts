@@ -100,5 +100,6 @@ export type SaveData = {
   daily: Record<string, GameState>;
   practice: Record<string, GameState>;
   recentPractice: string[];
+  completedPracticeIds?: string[];
   lastPracticeByDifficulty?: Partial<Record<Difficulty, LetterLinkLevel>>;
 };

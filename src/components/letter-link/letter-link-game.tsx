@@ -1,15 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Check,
   Crosshair,
   HelpCircle,
-  Infinity as InfinityIcon,
   Lightbulb,
   Share2,
-  Sparkles,
   Star,
   Trophy,
   X,
@@ -40,8 +38,7 @@ import { buildLetterLinkShareText } from "@/lib/letter-link/share";
 import { trackLetterLinkEvent } from "@/lib/letter-link/analytics";
 import {
   createEmptySave,
-  getCompletedPracticeIds,
-  getCompletedPracticeIdsFromSave,
+  getEffectiveCompletedPracticeIds,
   getSavedState,
   isLetterLinkLevelShape,
   loadSave,
@@ -63,6 +60,8 @@ const difficultyLabels: Array<{ id: Difficulty; label: string }> = [
   { id: "hard", label: "Hard" },
 ];
 
+const PRACTICE_PREFETCH_QUEUE_SIZE = 3;
+
 function formatDailyDate(dateKey: string): string {
   return new Intl.DateTimeFormat("en-US", {
     month: "long",
@@ -77,10 +76,7 @@ function isPracticeUrlMode(value: string | null): boolean {
 }
 
 function getAllCompletedPracticeIds(stored: SaveData): string[] {
-  return [...new Set([
-    ...getCompletedPracticeIds(stored, letterLinkLevels),
-    ...getCompletedPracticeIdsFromSave(stored),
-  ])];
+  return getEffectiveCompletedPracticeIds(stored, letterLinkLevels);
 }
 
 function assemblePracticeEntry(stored: SaveData, nextDifficulty: Difficulty, nextLevel: LetterLinkLevel, feedbackOverride?: string) {
@@ -166,13 +162,22 @@ async function fetchServerPracticeLevel(input: {
 
 type BoardSource = "server" | "static_fallback" | "resume";
 
-export default function LetterLinkGame() {
+function UrlModeBridge({ onUrlModeChange }: { onUrlModeChange: (mode: GameMode) => void }) {
+  const searchParams = useSearchParams();
+  const rawMode = searchParams.get("mode");
+  useEffect(() => {
+    onUrlModeChange(isPracticeUrlMode(rawMode) ? "practice" : "daily");
+  }, [rawMode, onUrlModeChange]);
+  return null;
+}
+
+export default function LetterLinkGame({ initialDateKey }: { initialDateKey: string }) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const urlMode: GameMode = isPracticeUrlMode(searchParams.get("mode")) ? "practice" : "daily";
-  const [daily, setDaily] = useState<DailySelection>(() => getBundledDailyForDateKey(getDailyDateKey()));
-  const [mode, setMode] = useState<GameMode>(urlMode);
+  const [urlMode, setUrlMode] = useState<GameMode>("daily");
+  const handleUrlModeChange = useCallback((nextUrlMode: GameMode) => setUrlMode(nextUrlMode), []);
+  const [daily, setDaily] = useState<DailySelection>(() => getBundledDailyForDateKey(initialDateKey));
+  const [mode, setMode] = useState<GameMode>("daily");
   const [level, setLevel] = useState<LetterLinkLevel>(daily.level);
   const [game, setGame] = useState<GameState>(() => getSavedState(
     createEmptySave(),
@@ -187,12 +192,13 @@ export default function LetterLinkGame() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [letterHintMode, setLetterHintMode] = useState(false);
   const [hydrated, setHydrated] = useState(false);
-  const [practiceLoading, setPracticeLoading] = useState(false);
   const gameRef = useRef(game);
   const saveRef = useRef(save);
   const dailyRef = useRef(daily);
   const modeRef = useRef(mode);
   const difficultyRef = useRef(difficulty);
+  const lastAppliedUrlModeRef = useRef<GameMode>("daily");
+  const practiceQueueRef = useRef<Partial<Record<Difficulty, LetterLinkLevel[]>>>({});
   const requestSeqRef = useRef(0);
   const serverDailyRef = useRef<DailySelection | null>(null);
   const boardSourceRef = useRef<BoardSource>("static_fallback");
@@ -281,20 +287,49 @@ export default function LetterLinkGame() {
     }
   }, [pathname, router]);
 
-  const openPractice = useCallback(async (
+  const prefetchPracticeLevel = useCallback((stored: SaveData, nextDifficulty: Difficulty, excludeId?: string) => {
+    const existing = practiceQueueRef.current[nextDifficulty] ?? [];
+    if (existing.length >= PRACTICE_PREFETCH_QUEUE_SIZE) return;
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    void fetchServerPracticeLevel({
+      difficulty: nextDifficulty,
+      recentIds: [...stored.recentPractice, ...existing.map((item) => item.id)],
+      completedIds: getAllCompletedPracticeIds(stored),
+      excludeId: excludeId ?? existing[existing.length - 1]?.id,
+    }, controller.signal)
+      .then((serverLevel) => {
+        if (!serverLevel) return;
+        const current = practiceQueueRef.current[nextDifficulty] ?? [];
+        if (current.some((item) => item.id === serverLevel.id)) return;
+        practiceQueueRef.current = {
+          ...practiceQueueRef.current,
+          [nextDifficulty]: [...current, serverLevel].slice(0, PRACTICE_PREFETCH_QUEUE_SIZE),
+        };
+      })
+      .catch(() => {
+        logFallbackOnce(`practice-prefetch:${nextDifficulty}`, { mode: "practice", difficulty: nextDifficulty, reason: "prefetch_error" });
+      })
+      .finally(() => {
+        window.clearTimeout(timer);
+      });
+  }, [logFallbackOnce]);
+
+  const openPractice = useCallback((
     stored: SaveData,
     nextDifficulty: Difficulty = difficultyRef.current,
     options?: { forceNew?: boolean; excludedLevelId?: string; via?: string },
   ) => {
-    const seq = ++requestSeqRef.current;
     const via = options?.via ?? "ui";
+    requestSeqRef.current += 1;
 
     if (!options?.forceNew) {
       const savedLevel = stored.lastPracticeByDifficulty?.[nextDifficulty];
       if (savedLevel && isLetterLinkLevelShape(savedLevel) && savedLevel.difficulty === nextDifficulty) {
         try {
           const savedGame = getSavedState(stored, "practice", savedLevel);
-          if (!savedGame.completed) {
+          if (!savedGame.completed && stored.practice[savedLevel.id] !== undefined) {
             const nextSave: SaveData = {
               ...stored,
               recentPractice: [savedLevel.id, ...stored.recentPractice.filter((id) => id !== savedLevel.id)].slice(0, 12),
@@ -305,6 +340,7 @@ export default function LetterLinkGame() {
               game: savedGame,
               feedback: "Resumed your in-progress puzzle.",
             }, "resume", via);
+            prefetchPracticeLevel(nextSave, nextDifficulty, savedLevel.id);
             return;
           }
         } catch {
@@ -313,33 +349,22 @@ export default function LetterLinkGame() {
       }
     }
 
-    const localLevel = pickLocalPracticeLevel(stored, nextDifficulty, options?.excludedLevelId);
-    applyPracticeResult(assemblePracticeEntry(stored, nextDifficulty, localLevel), "static_fallback", via);
-
-    setPracticeLoading(true);
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 8000);
-    try {
-      const serverLevel = await fetchServerPracticeLevel({
-        difficulty: nextDifficulty,
-        recentIds: stored.recentPractice,
-        completedIds: getAllCompletedPracticeIds(stored),
-        excludeId: options?.excludedLevelId,
-      }, controller.signal);
-      if (!serverLevel) {
-        if (seq === requestSeqRef.current) logFallbackOnce(`practice:${nextDifficulty}`, { mode: "practice", difficulty: nextDifficulty, reason: "practice_unavailable" });
-        return;
-      }
-      if (seq !== requestSeqRef.current || modeRef.current !== "practice") return;
-      if (gameRef.current.attempts > 0 || gameRef.current.solvedWordIds.length > 0) return;
-      applyPracticeResult(assemblePracticeEntry(saveRef.current, nextDifficulty, serverLevel, "No theme, no timer. Just find the words."), "server");
-    } catch {
-      if (seq === requestSeqRef.current) logFallbackOnce(`practice:${nextDifficulty}`, { mode: "practice", difficulty: nextDifficulty, reason: "fetch_error" });
-    } finally {
-      window.clearTimeout(timer);
-      if (seq === requestSeqRef.current) setPracticeLoading(false);
+    const queue = practiceQueueRef.current[nextDifficulty] ?? [];
+    const completedIds = getAllCompletedPracticeIds(stored);
+    const queuedLevel = queue.find(
+      (item) => item.id !== options?.excludedLevelId && !completedIds.includes(item.id),
+    );
+    const nextLevel = queuedLevel ?? pickLocalPracticeLevel(stored, nextDifficulty, options?.excludedLevelId);
+    if (queuedLevel) {
+      practiceQueueRef.current = {
+        ...practiceQueueRef.current,
+        [nextDifficulty]: queue.filter((item) => item.id !== queuedLevel.id),
+      };
     }
-  }, [applyPracticeResult, logFallbackOnce]);
+    const entry = assemblePracticeEntry(stored, nextDifficulty, nextLevel);
+    applyPracticeResult(entry, queuedLevel ? "server" : "static_fallback", via);
+    prefetchPracticeLevel(entry.save, nextDifficulty, nextLevel.id);
+  }, [applyPracticeResult, prefetchPracticeLevel]);
 
   useEffect(() => {
     let rolloverTimer = 0;
@@ -382,8 +407,13 @@ export default function LetterLinkGame() {
     const stored = loadSave();
     saveRef.current = stored;
     setSave(stored);
-    if (modeRef.current === "practice") {
-      void openPractice(stored, difficultyRef.current);
+    const initialUrlMode: GameMode = isPracticeUrlMode(new URLSearchParams(window.location.search).get("mode"))
+      ? "practice"
+      : "daily";
+    setUrlMode(initialUrlMode);
+    lastAppliedUrlModeRef.current = initialUrlMode;
+    if (initialUrlMode === "practice") {
+      void openPractice(stored, difficultyRef.current, { via: "url" });
     } else {
       const dateKey = getDailyDateKey();
       const seq = ++requestSeqRef.current;
@@ -394,10 +424,11 @@ export default function LetterLinkGame() {
   }, [applyDailyLevel, openPractice, syncDailyFromServer]);
 
   useEffect(() => {
-    if (urlMode === modeRef.current) return;
+    if (!hydrated || urlMode === lastAppliedUrlModeRef.current) return;
+    lastAppliedUrlModeRef.current = urlMode;
     if (urlMode === "daily") openDaily(saveRef.current, "url");
     else void openPractice(saveRef.current, difficultyRef.current, { via: "url" });
-  }, [urlMode, openDaily, openPractice]);
+  }, [urlMode, hydrated, openDaily, openPractice]);
 
   useEffect(() => {
     if (hydrated) persistSave(save);
@@ -588,10 +619,13 @@ export default function LetterLinkGame() {
   const solvedCount = game.solvedWordIds.length;
   const remainingHints = getRemainingHints(game);
   const hintsExhausted = remainingHints === 0;
-  const noHintableCells = getHintCandidates(level, game).length === 0;
+  const noHintableCells = useMemo(() => getHintCandidates(level, game).length === 0, [level, game]);
 
   return (
     <main className="flex w-full select-none flex-col justify-center lg:min-h-[calc(100dvh-8rem)]">
+      <Suspense fallback={null}>
+        <UrlModeBridge onUrlModeChange={handleUrlModeChange} />
+      </Suspense>
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 sm:gap-5">
         <div className="flex items-center justify-between gap-3">
           <div className="inline-flex h-11 items-center rounded-full border border-stone-200 bg-white px-1 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
@@ -635,34 +669,6 @@ export default function LetterLinkGame() {
         <div className="rounded-[28px] border border-stone-200/80 bg-white p-3.5 shadow-[0_1px_2px_rgba(28,25,23,0.03),0_16px_36px_-28px_rgba(28,25,23,0.18)] sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-stone-100 pb-3">
             <div className="flex flex-col items-start gap-2.5">
-              <div className="inline-flex rounded-xl border border-stone-200 bg-stone-50 p-1" role="group" aria-label="Game mode">
-                <button
-                  type="button"
-                  aria-pressed={mode === "daily"}
-                  onClick={() => {
-                    if (mode !== "daily") openDaily(saveRef.current, "game_card");
-                  }}
-                  className={cn(
-                    "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors motion-reduce:transition-none",
-                    mode === "daily" ? "bg-white text-violet-700 shadow-sm" : "text-stone-500 hover:text-violet-700",
-                  )}
-                >
-                  <Sparkles className="h-3.5 w-3.5" /> Daily
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={mode === "practice"}
-                  onClick={() => {
-                    if (mode !== "practice") void openPractice(saveRef.current, difficultyRef.current, { via: "game_card" });
-                  }}
-                  className={cn(
-                    "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors motion-reduce:transition-none",
-                    mode === "practice" ? "bg-violet-600 text-white shadow-sm" : "text-stone-500 hover:text-violet-700",
-                  )}
-                >
-                  <InfinityIcon className="h-3.5 w-3.5" /> Practice
-                </button>
-              </div>
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <h1 className="text-xl font-semibold leading-7 tracking-tight text-stone-800">Letter Links</h1>
                 <span className="text-sm font-semibold text-violet-700">
@@ -780,14 +786,13 @@ export default function LetterLinkGame() {
               {game.completed && (
                 <button
                   type="button"
-                  disabled={mode === "practice" && practiceLoading}
                   onClick={() => {
-                    if (mode === "daily") void openPractice(saveRef.current);
+                    if (mode === "daily") router.replace(`${pathname}?mode=unlimited`, { scroll: false });
                     else void openPractice(saveRef.current, difficulty, { forceNew: true, excludedLevelId: level.id });
                   }}
-                  className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-xl bg-white px-6 text-sm font-semibold text-violet-700 ring-1 ring-violet-200 transition-colors hover:bg-violet-50 disabled:opacity-60 motion-reduce:transition-none"
+                  className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-xl bg-white px-6 text-sm font-semibold text-violet-700 ring-1 ring-violet-200 transition-colors hover:bg-violet-50 motion-reduce:transition-none"
                 >
-                  {mode === "daily" ? "Continue in practice" : practiceLoading ? "Loading puzzle…" : "Play another puzzle"}
+                  {mode === "daily" ? "Continue in practice" : "Play another puzzle"}
                 </button>
               )}
             </section>
@@ -802,7 +807,7 @@ export default function LetterLinkGame() {
         level={level}
         state={game}
         onNext={() => {
-          if (mode === "daily") void openPractice(saveRef.current);
+          if (mode === "daily") router.replace(`${pathname}?mode=unlimited`, { scroll: false });
           else void openPractice(saveRef.current, difficulty, { forceNew: true, excludedLevelId: level.id });
         }}
         onShare={() => { void shareDailyResult(); }}
@@ -815,7 +820,7 @@ export default function LetterLinkGame() {
             <DialogDescription className="text-stone-500">Connect letters. Complete the crossword.</DialogDescription>
           </DialogHeader>
           <ol className="space-y-4 text-sm leading-6 text-stone-600">
-            <li className="flex gap-3"><span className="font-bold text-violet-600">01</span><span>Use the Daily / Practice switcher at the top of the game card (or the sidebar menu) to pick the themed daily puzzle or unthemed practice. Daily resets at {DAILY_ROLLOVER_LABEL}.</span></li>
+            <li className="flex gap-3"><span className="font-bold text-violet-600">01</span><span>Open the menu at the top-left and use the Daily / Unlimited switcher in the sidebar to pick the themed daily puzzle or unthemed practice. Daily resets at {DAILY_ROLLOVER_LABEL}.</span></li>
             <li className="flex gap-3"><span className="font-bold text-violet-600">02</span><span>Drag through letters without reusing a node and release to submit, or tap letters one at a time and press Submit.</span></li>
             <li className="flex gap-3"><span className="font-bold text-violet-600">03</span><span>Words from this puzzle’s bonus list add to your bonus count and are never required to finish. Repeats never count twice.</span></li>
             <li className="flex gap-3"><span className="font-bold text-violet-600">04</span><span>You get 3 free hints per puzzle, shared between Hint (one random space) and Letter (all hidden spaces for a letter you pick). Keyboard: Space selects, Enter submits, Backspace undoes, Escape clears or cancels letter hint.</span></li>

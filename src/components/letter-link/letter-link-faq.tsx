@@ -9,12 +9,12 @@ const FAQ_ITEMS = [
   {
     question: "What is the difference between Daily and Practice?",
     answer:
-      `Daily gives everyone the same themed crossword for the current ${DAILY_TIMEZONE_LABEL} date and refreshes at ${DAILY_ROLLOVER_LABEL} (${DAILY_TIMEZONE_LABEL} midnight, automatically adjusting for daylight saving). Practice is unthemed, comes in three difficulties, and picks boards you have not completed yet before repeating any. Use the Daily / Practice switcher at the top of the game card, or the sidebar menu.`,
+      `Daily gives everyone the same themed crossword for the current ${DAILY_TIMEZONE_LABEL} date and refreshes at ${DAILY_ROLLOVER_LABEL} (${DAILY_TIMEZONE_LABEL} midnight, automatically adjusting for daylight saving). Practice is unthemed, comes in three difficulties, and picks boards you have not completed yet before repeating any. Use the Daily / Unlimited switcher in the sidebar menu (top-left menu button) to switch between them.`,
   },
   {
     question: "How do the free hints work?",
     answer:
-      "Each puzzle gives you 3 free hints shared between the Hint and Letter buttons. Daily and each practice board track their own hints separately, and starting a new puzzle or a fresh replay gives you all 3 back.",
+      "Each puzzle gives you 3 free hints shared between the Hint and Letter buttons. Using all 3 never ends the game — you can keep connecting letters until you solve every word. Daily and each practice board track their own hints separately, and starting a new puzzle or a fresh replay gives you all 3 back.",
   },
   {
     question: "Why did some spaces start already revealed?",

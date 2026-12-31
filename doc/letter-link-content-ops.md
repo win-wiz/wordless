@@ -46,9 +46,14 @@ Next Edge API
 前端 letter-link-game.tsx
   - 首屏先用打包静态 JSON（src/data/letter-link-*.json）立即渲染，同时异步拉服务端每日题；
   - API 报错 / 超时（8s）/ 返回 data:null 时保留本地静态题，DB 未建表上线也不挂；
-  - 练习优先本地恢复该难度未完成棋盘（lastPracticeByDifficulty），否则先秒出本地兜底棋盘，
-    再拉服务端新题（仅在玩家尚未提交/操作棋盘时替换）；
-  - localStorage key 不变，SaveData version 仍为 2（新增可选 lastPracticeByDifficulty 字段并做清洗）。
+  - 练习优先本地恢复该难度未完成棋盘（lastPracticeByDifficulty）；需要新题时立即使用已预取的
+    服务端题队列或本地兜底题，并在后台预取后续服务端题，展示后不再二次替换棋盘；
+  - localStorage key 不变，SaveData version 仍为 2（可选 lastPracticeByDifficulty 与 completedPracticeIds
+    字段均做清洗；practice 完整状态最多保留最近 60 条，淘汰的已完成关卡 ID 记入 completedPracticeIds）；
+  - 每日接口正常路径使用单条 JOIN 查询，并在 Edge isolate 内存缓存非空结果 5 分钟（最多 8 个日期）；
+  - `useSearchParams` 隔离在独立 Suspense 子组件中，首屏 HTML 直接输出棋盘与 `<h1>`，首帧日期由
+    `initialDateKey` prop 固定以避免 hydration 不一致，挂载后再同步当天日期与 URL 模式；模式切换统一由
+    URL（`urlMode` effect + `lastAppliedUrlModeRef` 防重入）驱动，页内“Continue in practice”等按钮只改 URL。
 ```
 
 **为什么不触发 ADR-0001 的“试探写库”问题**：生成与审核、布局搜索、`validatePublication`（含自动求解、提示边界、额外词重复结算）全部在内存完成，只有最终**通过全部校验并标记 `published` 的成品**执行一次 `INSERT OR IGNORE` 写入 Turso；中间态、被拒词、失败布局一律不写库。
@@ -149,7 +154,7 @@ Worker `wrangler.toml` 默认值：
 ## 6. 已知边界
 
 - 关卡生成器当前每日新题默认 `difficulty` 取现有每日池最薄弱档（easy/medium/hard 均衡），练习新题按缺口难度生成；所有生成题 `review.method = "independent-models"`，`curated-seed` 只来自初始种子导入。
-- 前端 `persistence.ts` 的 `lastPracticeByDifficulty` 缓存最近一个未完成练习关卡；若该缓存被清空，点 Unlimited 会请求服务端挑一个未完成的棋盘（旧棋盘进度仍按 `levelId` 存在 `practice` 字段中，后续再次选中该 ID 时会恢复）。
+- 前端 `persistence.ts` 的 `lastPracticeByDifficulty` 缓存各难度最近一个练习关卡；点 Unlimited 优先恢复该难度未完成棋盘。`practice` 完整棋盘状态只保留最近 60 条（最近游玩的棋盘不会被淘汰），更早被淘汰的未完成棋盘若再次选中会从头开始，已完成关卡通过 `completedPracticeIds` 继续排除/识别重玩。
 
 ## 7. 当前生产部署状态（2026-12-30）
 

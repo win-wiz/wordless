@@ -41,6 +41,36 @@ socket.addEventListener("message", (event) => {
     else request?.resolve(message.result);
   }
   if (message.method === "Runtime.exceptionThrown") exceptions.push(message.params.exceptionDetails);
+  if (message.method === "Fetch.requestPaused") {
+    const { requestId, request } = message.params;
+    if (request.url.includes("/api/letter-link/practice")) {
+      let body = {};
+      try { body = JSON.parse(request.postData || "{}"); } catch { body = {}; }
+      const difficulty = body.difficulty ?? "easy";
+      const excludeId = body.excludeId;
+      const recentIds = Array.isArray(body.recentIds) ? body.recentIds : [];
+      const completedIds = Array.isArray(body.completedIds) ? body.completedIds : [];
+      const latestById = new Map();
+      for (const level of levels) {
+        if (level.mode !== "practice" || level.difficulty !== difficulty) continue;
+        const current = latestById.get(level.id);
+        if (!current || level.contentVersion > current.contentVersion) latestById.set(level.id, level);
+      }
+      const sameDifficulty = [...latestById.values()];
+      let pool = sameDifficulty.filter((level) =>
+        level.id !== excludeId && !recentIds.includes(level.id) && !completedIds.includes(level.id));
+      if (pool.length === 0) pool = sameDifficulty.filter((level) => level.id !== excludeId);
+      const picked = pool[0] ?? null;
+      void send("Fetch.fulfillRequest", {
+        requestId,
+        responseCode: 200,
+        responseHeaders: [{ name: "Content-Type", value: "application/json" }],
+        body: Buffer.from(JSON.stringify({ data: picked ? { level: picked } : null })).toString("base64"),
+      }).catch(() => {});
+    } else {
+      void send("Fetch.continueRequest", { requestId }).catch(() => {});
+    }
+  }
 });
 
 function send(method, params = {}) {
@@ -163,6 +193,7 @@ async function saveData() {
 
 await send("Page.enable");
 await send("Runtime.enable");
+await send("Fetch.enable", { patterns: [{ urlPattern: "*/api/letter-link/practice*" }] });
 await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
 await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 await send("Page.addScriptToEvaluateOnNewDocument", { source: `
@@ -179,6 +210,12 @@ await send("Page.addScriptToEvaluateOnNewDocument", { source: `
     }
     window.Date = LetterLinkDate;
     window.__advanceLetterLinkTime = (milliseconds) => { currentTime += milliseconds; };
+    window.__replacedUrls = [];
+    const nativeReplaceState = window.history.replaceState.bind(window.history);
+    window.history.replaceState = (state, unused, url) => {
+      if (url !== undefined && url !== null) window.__replacedUrls.push(String(url));
+      return nativeReplaceState(state, unused, url);
+    };
   })();
 ` });
 await navigate();
@@ -300,6 +337,9 @@ assert.equal(migratedLegacySave.daily["2026-01-01:en-US:1:untouched-legacy"]?.hi
 await switchLetterLinksModeViaSidebar("Unlimited", "/letter-link-game?mode=unlimited");
 await waitFor(`location.search.includes('mode=unlimited') && document.querySelector('main')?.innerText.includes('Free play')`, "sidebar Unlimited switches to practice mode");
 assert.equal(await remainingHints(), FREE_HINTS_PER_PUZZLE, "Practice puzzle starts with its own full hint allowance");
+const initialPracticeId = (await saveData()).recentPractice[0];
+await sleep(600);
+assert.equal((await saveData()).recentPractice[0], initialPracticeId, "Practice board stays stable and is never swapped after selection");
 assert.equal(await evaluate(`document.querySelectorAll('[role="tab"]').length`), 0, "Mode selection lives in the sidebar rather than in-page tabs");
 await evaluate(`document.querySelector('button[aria-label="Open navigation menu"]')?.click()`);
 await waitFor(`document.querySelector('button[aria-label="Close navigation menu"]') !== null`, "sidebar reopened to verify active mode");
@@ -397,9 +437,26 @@ await writeFile(".next/letter-link-mobile.png", Buffer.from((await send("Page.ca
 await switchLetterLinksModeViaSidebar("Daily", "/letter-link-game");
 await waitFor(`!location.search.includes('mode=') && document.querySelector('main')?.innerText.includes(${JSON.stringify(daily.theme.label)})`, "sidebar Daily returns to daily mode");
 assert.equal(await remainingHints(), 0, "Switching back to Daily preserves its used-up hint allowance");
+await evaluate(`[...document.querySelectorAll('button')].find((button) => button.textContent?.includes('Continue in practice'))?.click()`);
+await waitFor(`location.search.includes('mode=unlimited') && document.querySelector('main')?.innerText.includes('Free play')`, "Continue in practice button switches via URL to practice");
+assert.equal(await remainingHints(), FREE_HINTS_PER_PUZZLE, "Continue in practice keeps independent practice hint allowance");
+await switchLetterLinksModeViaSidebar("Daily", "/letter-link-game");
+await waitFor(`!location.search.includes('mode=') && document.querySelector('main')?.innerText.includes(${JSON.stringify(daily.theme.label)})`, "sidebar Daily after Continue in practice returns to daily mode");
 await evaluate(`window.__advanceLetterLinkTime(86400000); document.dispatchEvent(new Event('visibilitychange'))`);
 await waitFor(`document.querySelector('main')?.innerText.includes(${JSON.stringify(nextDaily.theme.label)})`, "UTC daily rollover while the page remains open");
 assert.equal(await remainingHints(), FREE_HINTS_PER_PUZZLE, "New UTC daily starts with 3 free hints");
+
+const baseUrl = process.env.LETTER_LINK_BASE_URL ?? "http://127.0.0.1:3000/letter-link-game";
+await send("Page.navigate", { url: `${baseUrl}?mode=unlimited` });
+await waitFor(`document.readyState === "complete" && location.search.includes('mode=unlimited') && document.querySelector('main')?.innerText.includes('Free play') && document.querySelectorAll('[data-letter-node-id]').length > 0`, "direct ?mode=unlimited load opens practice mode");
+await sleep(600);
+assert.equal(await evaluate(`location.search.includes('mode=unlimited')`), true, "Direct practice URL stays on unlimited mode after mount");
+assert.equal(await evaluate(`(window.__replacedUrls || []).some((url) => !String(url).includes('mode='))`), false, "Direct ?mode=unlimited load never bounces through Daily URL during mount");
+assert.equal(await remainingHints(), FREE_HINTS_PER_PUZZLE, "Direct practice URL starts with full free hints");
+await send("Page.navigate", { url: `${baseUrl}?mode=practice` });
+await waitFor(`document.readyState === "complete" && location.search.includes('mode=unlimited') && document.querySelector('main')?.innerText.includes('Free play')`, "direct ?mode=practice load normalizes to unlimited practice");
+await sleep(300);
+assert.equal(await evaluate(`(window.__replacedUrls || []).some((url) => !String(url).includes('mode='))`), false, "Direct ?mode=practice load never bounces through Daily URL");
 assert.equal(exceptions.length, 0, `Browser exceptions: ${JSON.stringify(exceptions)}`);
 
 console.log(`Browser checks passed: no-coin UI, pre-opened cells, letter-hint Escape + Cancel without spending hints, bonus collection + duplicate guard, 3 shared free hints (single-cell + letter + limit disable), daily completion + reload persistence, legacy v1 save migration (top-level + nested coins stripped, historical hintsUsed kept), independent practice hints, keyboard completion of ${practice.id}, fresh next practice ${nextPractice.id}, visual demos (4 cards, reduced-motion initial + live-change pause on final frame, step-dot jump, play advances via polling, help-dialog link scroll + section focus), mobile non-overlap + touch + layout, UTC rollover to ${nextDaily.id} with fresh hints.`);

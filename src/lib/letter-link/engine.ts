@@ -40,7 +40,12 @@ export function getWordCells(word: PlacedWord): Array<{ row: number; column: num
   }));
 }
 
+const boardCache = new WeakMap<LetterLinkLevel, BoardCell[]>();
+
 export function buildBoard(level: LetterLinkLevel): BoardCell[] {
+  const cached = boardCache.get(level);
+  if (cached) return cached;
+
   const cells = new Map<string, BoardCell>();
 
   for (const word of level.words) {
@@ -66,7 +71,14 @@ export function buildBoard(level: LetterLinkLevel): BoardCell[] {
     }
   }
 
-  return [...cells.values()].sort((a, b) => a.row - b.row || a.column - b.column);
+  const board = [...cells.values()].sort((a, b) => a.row - b.row || a.column - b.column);
+  for (const cell of board) {
+    Object.freeze(cell.wordIds);
+    Object.freeze(cell);
+  }
+  Object.freeze(board);
+  boardCache.set(level, board);
+  return board;
 }
 
 export function getPreopenedCellKeys(level: LetterLinkLevel): string[] {

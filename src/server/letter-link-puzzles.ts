@@ -33,19 +33,22 @@ function buildDailyPayload(level: LetterLinkLevel, dateKey: string, isFallback: 
   };
 }
 
-async function getPublishedDailyLevels(client: Client): Promise<LetterLinkLevel[]> {
+function isApprovedDailyLevel(level: LetterLinkLevel | null): level is LetterLinkLevel {
+  return Boolean(level && level.mode === "daily" && level.theme && level.review?.approved === true);
+}
+
+async function getPublishedDailyVersions(client: Client): Promise<Map<string, number>> {
   const result = await client.execute({
-    sql: `SELECT id, content_version, level_json FROM letter_link_levels WHERE mode = 'daily' AND status = 'published'`,
+    sql: `SELECT id, content_version FROM letter_link_levels WHERE mode = 'daily' AND status = 'published'`,
     args: [],
   });
-  const latest = new Map<string, LetterLinkLevel>();
+  const latest = new Map<string, number>();
   for (const row of result.rows) {
-    const level = parseLevel(row.level_json);
-    if (!level || level.mode !== "daily" || !level.theme || level.review?.approved !== true) continue;
-    const current = latest.get(level.id);
-    if (!current || level.contentVersion > current.contentVersion) latest.set(level.id, level);
+    const id = String(row.id);
+    const version = Number(row.content_version);
+    if (!latest.has(id) || version > latest.get(id)!) latest.set(id, version);
   }
-  return [...latest.values()].sort((a, b) => a.id.localeCompare(b.id));
+  return latest;
 }
 
 export async function getDailyLetterLinkPuzzle(client: Client, requestedDate?: string): Promise<DailyLetterLinkPayload | null> {
@@ -54,35 +57,41 @@ export async function getDailyLetterLinkPuzzle(client: Client, requestedDate?: s
     : getDailyDateKey(new Date());
 
   const scheduleResult = await client.execute({
-    sql: `SELECT level_id, content_version FROM letter_link_daily WHERE date = ? AND locale = ?`,
+    sql: `SELECT l.level_json FROM letter_link_daily d JOIN letter_link_levels l ON l.id = d.level_id AND l.content_version = d.content_version WHERE d.date = ? AND d.locale = ? AND l.status = 'published' LIMIT 1`,
     args: [dateKey, LOCALE],
   });
-  const scheduled = scheduleResult.rows[0];
-  if (scheduled) {
-    const levelResult = await client.execute({
-      sql: `SELECT level_json FROM letter_link_levels WHERE id = ? AND content_version = ? AND status = 'published'`,
-      args: [String(scheduled.level_id), Number(scheduled.content_version)],
-    });
-    const level = levelResult.rows[0] ? parseLevel(levelResult.rows[0].level_json) : null;
-    if (level && level.review?.approved === true) {
-      return buildDailyPayload(level, dateKey, false);
-    }
+  const scheduledLevel = scheduleResult.rows[0] ? parseLevel(scheduleResult.rows[0].level_json) : null;
+  if (isApprovedDailyLevel(scheduledLevel)) {
+    return buildDailyPayload(scheduledLevel, dateKey, false);
   }
 
-  const dailyLevels = await getPublishedDailyLevels(client);
-  if (dailyLevels.length === 0) return null;
-
   const recentStart = addDays(dateKey, -DAILY_LEVEL_COOLDOWN_DAYS);
-  const recentResult = await client.execute({
-    sql: `SELECT DISTINCT level_id FROM letter_link_daily WHERE locale = ? AND date >= ? AND date < ?`,
-    args: [LOCALE, recentStart, dateKey],
-  });
+  const [latest, recentResult] = await Promise.all([
+    getPublishedDailyVersions(client),
+    client.execute({
+      sql: `SELECT DISTINCT level_id FROM letter_link_daily WHERE locale = ? AND date >= ? AND date < ?`,
+      args: [LOCALE, recentStart, dateKey],
+    }),
+  ]);
+  if (latest.size === 0) return null;
+
   const recentIds = new Set(recentResult.rows.map((row) => String(row.level_id)));
-  const fallbackPool = dailyLevels.filter((level) => !recentIds.has(level.id));
-  const candidates = fallbackPool.length > 0 ? fallbackPool : dailyLevels;
+  const sortedIds = [...latest.keys()].sort((a, b) => a.localeCompare(b));
+  const fallbackPool = sortedIds.filter((id) => !recentIds.has(id));
+  const candidates = fallbackPool.length > 0 ? fallbackPool : sortedIds;
   const index = hashContentKey(`en-US:${dateKey}:fallback`) % candidates.length;
-  const level = candidates[index]!;
-  return buildDailyPayload(level, dateKey, true);
+
+  for (let offset = 0; offset < candidates.length; offset += 1) {
+    const id = candidates[(index + offset) % candidates.length]!;
+    const contentVersion = latest.get(id)!;
+    const levelResult = await client.execute({
+      sql: `SELECT level_json FROM letter_link_levels WHERE id = ? AND content_version = ? AND status = 'published'`,
+      args: [id, contentVersion],
+    });
+    const level = levelResult.rows[0] ? parseLevel(levelResult.rows[0].level_json) : null;
+    if (isApprovedDailyLevel(level)) return buildDailyPayload(level, dateKey, true);
+  }
+  return null;
 }
 
 export type PracticeLetterLinkRequest = {

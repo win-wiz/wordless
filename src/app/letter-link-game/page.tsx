@@ -7,6 +7,7 @@ import LetterLinkDemos from "@/components/letter-link/letter-link-demos";
 import LetterLinkRules from "@/components/letter-link/letter-link-rules";
 import LetterLinkHowToPlay from "@/components/letter-link/letter-link-how-to-play";
 import LetterLinkFAQ from "@/components/letter-link/letter-link-faq";
+import { getDailyDateKey } from "@/lib/letter-link/daily-clock";
 
 const PAGE_TITLE = "Letter Links - Daily Themed Word Connections & Free Practice";
 const PAGE_DESCRIPTION = "Connect letters to complete an original crossword. Play a themed daily puzzle or unlimited unthemed practice with 3 free hints per puzzle, bonus word collecting, and saved progress.";
@@ -74,7 +75,7 @@ export default function LetterLinkGamePage() {
           className="mx-auto flex w-full max-w-6xl flex-1 scroll-mt-24 flex-col px-4 py-4 sm:px-6 sm:py-6 lg:py-6"
         >
           <Suspense fallback={<div className="min-h-[560px] w-full" aria-hidden="true" />}>
-            <LetterLinkGame />
+            <LetterLinkGame initialDateKey={getDailyDateKey()} />
           </Suspense>
         </div>
       </GameAdLayout>
